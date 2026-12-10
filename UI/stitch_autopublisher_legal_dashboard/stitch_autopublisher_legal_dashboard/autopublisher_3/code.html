@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+
+<html class="dark" dir="rtl" lang="ar"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;family=Noto+Serif:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;font-family:'Cairo','Manrope',sans-serif;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "on-primary": "#243145",
+          "surface": "#051424",
+          "secondary-fixed-dim": "#b7c4ff",
+          "surface-container-low": "#0d1c2d",
+          "on-tertiary-container": "#af7700",
+          "outline": "#8f9097",
+          "inverse-surface": "#d4e4fa",
+          "secondary-fixed": "#dce1ff",
+          "on-tertiary-fixed-variant": "#614000",
+          "surface-container": "#122131",
+          "surface-dim": "#051424",
+          "on-surface-variant": "#c5c6cd",
+          "tertiary-fixed-dim": "#ffba46",
+          "surface-variant": "#273647",
+          "outline-variant": "#44474c",
+          "on-primary-fixed-variant": "#3a475c",
+          "inverse-on-surface": "#233143",
+          "surface-container-highest": "#273647",
+          "surface-container-high": "#1c2b3c",
+          "on-tertiary-fixed": "#281800",
+          "inverse-primary": "#525f75",
+          "on-error": "#690005",
+          "primary-container": "#0b192c",
+          "surface-bright": "#2c3a4c",
+          "surface-container-lowest": "#010f1f",
+          "secondary": "#b7c4ff",
+          "on-primary-container": "#75829a",
+          "primary-fixed-dim": "#bac7e1",
+          "on-secondary": "#002682",
+          "primary-fixed": "#d6e3fe",
+          "error-container": "#93000a",
+          "on-background": "#d4e4fa",
+          "on-secondary-fixed-variant": "#0039b5",
+          "on-tertiary": "#442c00",
+          "error": "#ffb4ab",
+          "on-surface": "#d4e4fa",
+          "primary": "#bac7e1",
+          "surface-tint": "#bac7e1",
+          "on-secondary-container": "#b2c0ff",
+          "tertiary": "#ffba46",
+          "on-primary-fixed": "#0e1c2f",
+          "background": "#051424",
+          "secondary-container": "#0040cb",
+          "tertiary-container": "#251600",
+          "on-error-container": "#ffdad6",
+          "tertiary-fixed": "#ffddb0",
+          "on-secondary-fixed": "#001551"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "gutter-mobile": "1rem",
+          "space-lg": "1.5rem",
+          "margin": "2.5rem",
+          "space-md": "1rem",
+          "margin-mobile": "1rem",
+          "space-xl": "2rem",
+          "gutter": "1.5rem",
+          "space-sm": "0.5rem",
+          "space-xs": "0.25rem",
+          "space-2xl": "3rem"
+        },
+        "fontFamily": {
+          "headline-md": [
+            "Noto Serif"
+          ],
+          "body-md": [
+            "Manrope"
+          ],
+          "headline-lg": [
+            "Noto Serif"
+          ],
+          "body-lg": [
+            "Manrope"
+          ],
+          "headline-lg-mobile": [
+            "Noto Serif"
+          ],
+          "body-sm": [
+            "Manrope"
+          ],
+          "label-md": [
+            "Manrope"
+          ],
+          "headline-sm": [
+            "Noto Serif"
+          ],
+          "display-lg-mobile": [
+            "Noto Serif"
+          ],
+          "label-lg": [
+            "Manrope"
+          ],
+          "display-lg": [
+            "Noto Serif"
+          ],
+          "label-sm": [
+            "Manrope"
+          ]
+        },
+        "fontSize": {
+          "headline-md": [
+            "1.5rem",
+            {
+              "lineHeight": "2.25rem",
+              "fontWeight": "600"
+            }
+          ],
+          "body-md": [
+            "1rem",
+            {
+              "lineHeight": "1.625rem",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-lg": [
+            "2rem",
+            {
+              "lineHeight": "2.75rem",
+              "fontWeight": "600"
+            }
+          ],
+          "body-lg": [
+            "1.125rem",
+            {
+              "lineHeight": "1.875rem",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-lg-mobile": [
+            "1.5rem",
+            {
+              "lineHeight": "2.125rem",
+              "fontWeight": "600"
+            }
+          ],
+          "body-sm": [
+            "0.875rem",
+            {
+              "lineHeight": "1.375rem",
+              "fontWeight": "400"
+            }
+          ],
+          "label-md": [
+            "0.75rem",
+            {
+              "lineHeight": "1rem",
+              "fontWeight": "500"
+            }
+          ],
+          "headline-sm": [
+            "1.25rem",
+            {
+              "lineHeight": "1.875rem",
+              "fontWeight": "600"
+            }
+          ],
+          "display-lg-mobile": [
+            "2.25rem",
+            {
+              "lineHeight": "2.75rem",
+              "letterSpacing": "-0.01em",
+              "fontWeight": "700"
+            }
+          ],
+          "label-lg": [
+            "0.875rem",
+            {
+              "lineHeight": "1.25rem",
+              "fontWeight": "600"
+            }
+          ],
+          "display-lg": [
+            "3.5rem",
+            {
+              "lineHeight": "4.25rem",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "700"
+            }
+          ],
+          "label-sm": [
+            "0.6875rem",
+            {
+              "lineHeight": "0.875rem",
+              "fontWeight": "500"
+            }
+          ]
+        }
+      },
+    },
+  }</script></head><body class="bg-surface text-on-surface min-h-screen"><aside class="fixed right-0 top-0 h-full w-72 bg-surface-container-low z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.25)]"><div class="flex flex-col"><div class="h-20 px-space-md flex items-center justify-between bg-surface-container-lowest"><div class="flex items-center gap-space-sm"><img alt="AutoPublisher Legal Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrCtQQ8bwjXKeuRB5amup7r10lwUdckPPXixqZjavAolzMXvRswmPbezEznhDvKUTzkWcuVBM-XIp5gPUCeN2UyCYHGxVhKePlqHiE9lwdCOxugabipmTWGZhv2TTAQCVtdE9QHYcoMNiE_6Hf32qMI1uHDf8WS04bHkOyAqCORo_NzuaaRZAbe6fuLGdv9QpPLVgHn4Vz21HCD0CS019vcqS9BCydtLo1hQNRLS8GdNjQ"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary tracking-tight font-bold">AutoPublisher</span><span class="font-label-sm text-label-sm text-tertiary font-medium">الأتمتة القانونية الذكية</span></div></div><span class="material-symbols-outlined text-tertiary text-[20px]">balance</span></div><div class="px-space-md py-space-sm"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider block mb-space-xs">القائمة الإدارية</span></div><nav class="flex flex-col gap-space-xs px-space-sm" data-active-classes="bg-surface-container-high text-tertiary font-bold"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="font-body-md text-body-md">الرئيسية</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="scheduling" href="#"><span class="material-symbols-outlined text-[20px]">event_note</span><span class="font-body-md text-body-md">الجدولة وإنشاء المحتوى</span></a><a aria-current="page" class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg transition-colors bg-surface-container-high text-tertiary font-bold" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">tune</span><span class="font-body-md text-body-md">إعدادات المنصات والنظام</span></a></nav></div><div class="flex flex-col p-space-md gap-space-sm bg-surface-container-lowest"><button class="w-full flex items-center justify-between px-space-md py-space-xs rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors" onclick="document.documentElement.classList.toggle('dark')" type="button"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[18px] text-tertiary">dark_mode</span><span class="font-label-md text-label-md">الوضع الليلي / النهاري</span></div><span class="material-symbols-outlined text-[16px]">toggle_on</span></button><div class="flex items-center gap-space-sm p-space-xs rounded-lg bg-surface-container"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="flex flex-col min-w-0 flex-1"><div class="flex items-center justify-between gap-space-xs"><span class="font-label-lg text-label-lg text-on-surface font-semibold truncate">أ. أحمد السعدني</span><span class="px-space-xs py-0.5 rounded text-[10px] leading-tight bg-tertiary-container text-tertiary border border-tertiary-container font-medium shrink-0">مكتب نشط</span></div><span class="font-label-sm text-label-sm text-on-surface-variant truncate">الاستشارات القانونية والتوثيق</span></div></div></div></aside><div class="pr-72"><header class="fixed top-0 left-0 right-72 h-20 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.15)] z-40"><div class="h-20 w-full px-space-lg flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md"><img alt="AutoPublisher Legal Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrCtQQ8bwjXKeuRB5amup7r10lwUdckPPXixqZjavAolzMXvRswmPbezEznhDvKUTzkWcuVBM-XIp5gPUCeN2UyCYHGxVhKePlqHiE9lwdCOxugabipmTWGZhv2TTAQCVtdE9QHYcoMNiE_6Hf32qMI1uHDf8WS04bHkOyAqCORo_NzuaaRZAbe6fuLGdv9QpPLVgHn4Vz21HCD0CS019vcqS9BCydtLo1hQNRLS8GdNjQ"/><div class="relative w-80"><span class="material-symbols-outlined absolute right-space-sm top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span><input class="w-full pl-space-md pr-space-xl py-space-xs rounded-lg bg-surface-container text-on-surface placeholder:text-outline text-label-md font-label-md focus:outline-none focus:ring-1 focus:ring-secondary transition-all" placeholder="بحث سريع في المنشورات، المسودات القانونية..." type="text"/></div></div><div class="flex items-center gap-space-md"><div class="hidden xl:flex items-center gap-space-xs text-on-surface-variant font-label-md text-label-md bg-surface-container-low px-space-md py-space-xs rounded-lg"><span class="material-symbols-outlined text-tertiary text-[18px]">calendar_today</span><span>١٤ رمضان ١٤٤٥ هـ</span><span class="text-outline">|</span><span>٢٤ مارس ٢٠٢٤ م</span></div><button class="flex items-center gap-space-xs px-space-md py-space-xs rounded-lg bg-secondary-container text-on-secondary-container hover:bg-secondary hover:text-on-secondary transition-colors font-label-lg text-label-lg" type="button"><span class="material-symbols-outlined text-[18px]">add_circle</span><span>إضافة منشور جديد</span></button><div class="relative"><button class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span></button><span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-tertiary rounded-full ring-2 ring-surface"></span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-20 bg-surface min-h-screen"><div class="flex flex-col w-full">
+<div class="w-full px-space-lg py-space-xl flex flex-col gap-space-xl">
+<!-- Top Bar / Editorial Header -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg bg-surface-container-low p-space-xl rounded-xl shadow-xl relative overflow-hidden">
+<div class="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-gradient-to-br from-secondary/10 via-transparent to-transparent pointer-events-none blur-3xl"></div>
+<div class="flex flex-col gap-space-xs z-10">
+<div class="flex items-center gap-space-sm">
+<span class="px-space-xs py-0.5 rounded text-label-sm font-label-sm bg-tertiary-container text-tertiary font-bold">بوابة التحكم التكنولوجي</span>
+<span class="w-1.5 h-1.5 rounded-full bg-outline-variant"></span>
+<span class="text-label-sm font-label-sm text-outline">بروتوكول API الموثق</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold">إعدادات النظام والربط الشبكي</h2>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">إدارة اتصالات المنصات الخمس وتخصيص إعدادات النشر الآلي، مع ضمان التوافق المستمر مع المعايير المهنية للمحاماة والأمان السحابي.</p>
+</div>
+<div class="flex items-center gap-space-md z-10">
+<!-- Live Sync Status Chip -->
+<div class="flex items-center gap-space-sm bg-surface-container px-space-md py-space-xs rounded-lg">
+<span class="relative flex h-2.5 w-2.5">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-tertiary"></span>
+</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">حالة الأتمتة</span>
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">نشطة ومحمية</span>
+</div>
+</div>
+<!-- Quick Theme Toggle Pill -->
+<button class="flex items-center gap-space-sm px-space-md py-space-xs rounded-lg bg-surface-container hover:bg-surface-container-high transition-all text-on-surface" onclick="document.documentElement.classList.toggle('dark')" type="button">
+<span class="material-symbols-outlined text-[20px] text-tertiary">wb_sunny</span>
+<span class="font-label-lg text-label-lg">المظهر</span>
+<span class="material-symbols-outlined text-[18px] text-outline">swap_horiz</span>
+</button>
+</div>
+</div>
+<!-- Section 1: Social Platforms Grid -->
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[22px]">hub</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">قنوات النشر المتزامنة (المنصات الخمس)</h3>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container-high px-space-sm py-space-xs rounded-lg">٤ متصلة من أصل ٥</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-space-md">
+<!-- Platform 1: Facebook -->
+<div class="flex flex-col justify-between p-space-lg rounded-xl bg-surface-container-low hover:bg-surface-container transition-all shadow-md group">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-surface-container-highest flex items-center justify-center text-secondary">
+<svg class="w-6 h-6 fill-current" viewbox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"></path></svg>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface font-bold">فيسبوك (Facebook)</span>
+<span class="font-label-sm text-label-sm text-outline">صفحة مكتب الأعمال</span>
+</div>
+</div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-label-sm font-label-sm bg-surface-container-highest text-secondary">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+                متصل
+              </span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-lowest">
+<span class="font-label-sm text-label-sm text-outline block mb-0.5">الحساب الموثق:</span>
+<p class="font-body-md text-body-md text-on-surface font-semibold truncate">صفحة مكتب الأستاذ أحمد السعدني القانونية</p>
+</div>
+</div>
+<div class="mt-space-lg pt-space-sm flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline">آخر فحص مزامنة: منذ ١٢ دقيقة</span>
+<div class="flex items-center gap-space-xs">
+<button class="px-space-md py-space-xs rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors font-label-md text-label-md flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">sync</span>
+                إعادة المزامنة
+              </button>
+<button class="p-space-xs rounded-lg text-outline hover:text-error hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">link_off</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Platform 2: Instagram -->
+<div class="flex flex-col justify-between p-space-lg rounded-xl bg-surface-container-low hover:bg-surface-container transition-all shadow-md group">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-surface-container-highest flex items-center justify-center text-tertiary">
+<svg class="w-6 h-6 fill-current" viewbox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"></path></svg>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface font-bold">إنستجرام (Instagram)</span>
+<span class="font-label-sm text-label-sm text-outline">حساب المحترف المهني</span>
+</div>
+</div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-label-sm font-label-sm bg-surface-container-highest text-secondary">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+                متصل
+              </span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-lowest">
+<span class="font-label-sm text-label-sm text-outline block mb-0.5">المعرف الرسمي:</span>
+<p class="font-body-md text-body-md text-on-surface font-semibold dir-ltr text-right">@alsadani_legal</p>
+</div>
+</div>
+<div class="mt-space-lg pt-space-sm flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline">الاستجابة: ٩٩.٨٪</span>
+<div class="flex items-center gap-space-xs">
+<button class="px-space-md py-space-xs rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors font-label-md text-label-md flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">sync</span>
+                إعادة المزامنة
+              </button>
+<button class="p-space-xs rounded-lg text-outline hover:text-error hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">link_off</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Platform 3: Telegram -->
+<div class="flex flex-col justify-between p-space-lg rounded-xl bg-surface-container-low hover:bg-surface-container transition-all shadow-md group">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-surface-container-highest flex items-center justify-center text-primary">
+<svg class="w-6 h-6 fill-current" viewbox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"></path></svg>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface font-bold">تليجرام (Telegram)</span>
+<span class="font-label-sm text-label-sm text-outline">قناة النشر الإخباري</span>
+</div>
+</div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-label-sm font-label-sm bg-surface-container-highest text-secondary">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+                متصل
+              </span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-lowest">
+<span class="font-label-sm text-label-sm text-outline block mb-0.5">القناة المرتبطة:</span>
+<p class="font-body-md text-body-md text-on-surface font-semibold truncate">قناة الاستشارات القانونية والنظامية</p>
+</div>
+</div>
+<div class="mt-space-lg pt-space-sm flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline">بوت الإرسال: مُفعل ومحصن</span>
+<div class="flex items-center gap-space-xs">
+<button class="px-space-md py-space-xs rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors font-label-md text-label-md flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">sync</span>
+                إعادة المزامنة
+              </button>
+<button class="p-space-xs rounded-lg text-outline hover:text-error hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">link_off</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Platform 4: WhatsApp -->
+<div class="flex flex-col justify-between p-space-lg rounded-xl bg-surface-container-low hover:bg-surface-container transition-all shadow-md group">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-surface-container-highest flex items-center justify-center text-primary-fixed">
+<svg class="w-6 h-6 fill-current" viewbox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"></path></svg>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface font-bold">واتساب (WhatsApp Channels)</span>
+<span class="font-label-sm text-label-sm text-outline">Business API الرسمي</span>
+</div>
+</div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-label-sm font-label-sm bg-surface-container-highest text-secondary">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+                متصل
+              </span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-lowest">
+<span class="font-label-sm text-label-sm text-outline block mb-0.5">الرقم المعتمد:</span>
+<p class="font-body-md text-body-md text-on-surface font-semibold dir-ltr text-right">+966 50 123 4567</p>
+</div>
+</div>
+<div class="mt-space-lg pt-space-sm flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline">الحصة اليومية: غير محدودة</span>
+<div class="flex items-center gap-space-xs">
+<button class="px-space-md py-space-xs rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors font-label-md text-label-md flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">sync</span>
+                إعادة المزامنة
+              </button>
+<button class="p-space-xs rounded-lg text-outline hover:text-error hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">link_off</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Platform 5: YouTube (Disconnected) -->
+<div class="flex flex-col justify-between p-space-lg rounded-xl bg-surface-container-low shadow-md relative overflow-hidden group">
+<div class="absolute -top-12 -left-12 w-28 h-28 bg-error-container/20 rounded-full blur-xl pointer-events-none"></div>
+<div class="flex flex-col gap-space-md z-10">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-surface-container-highest flex items-center justify-center text-error">
+<svg class="w-6 h-6 fill-current" viewbox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"></path></svg>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface font-bold">يوتيوب (YouTube)</span>
+<span class="font-label-sm text-label-sm text-outline">مرئيات التوعية القانونية</span>
+</div>
+</div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-label-sm font-label-sm bg-surface-container-high text-outline">
+<span class="w-2 h-2 rounded-full bg-outline"></span>
+                غير متصل / يحتاج تسجيل دخول
+              </span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-lowest">
+<span class="font-label-sm text-label-sm text-outline block mb-0.5">القناة المستهدفة:</span>
+<p class="font-body-md text-body-md text-on-surface font-semibold truncate">استشارات قانونية فورية</p>
+</div>
+</div>
+<div class="mt-space-lg pt-space-sm flex items-center justify-between z-10">
+<span class="font-label-sm text-label-sm text-error">انتهت صلاحية الرمز التوثيقي</span>
+<button class="px-space-md py-space-xs rounded-lg bg-secondary-container text-on-secondary-container hover:bg-secondary hover:text-on-secondary transition-all font-label-lg text-label-lg flex items-center gap-space-xs shadow-md" type="button">
+<span class="material-symbols-outlined text-[18px]">add_link</span>
+              ربط القناة الآن
+            </button>
+</div>
+</div>
+<!-- System Sync Metrics Card -->
+<div class="flex flex-col justify-between p-space-lg rounded-xl bg-gradient-to-br from-surface-container to-surface-container-high shadow-md">
+<div class="flex flex-col gap-space-sm">
+<span class="font-label-sm text-label-sm text-tertiary font-bold tracking-wide">أداء خطوط الأتمتة المباشرة</span>
+<h4 class="font-headline-sm text-headline-sm text-on-surface font-bold">جاهزية الإرسال ٩٢٪</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">جميع منافذ API المشفرة تعمل بدون تأخير وفق البروتوكولات الآمنة لنقابة المحامين.</p>
+</div>
+<div class="mt-space-md">
+<!-- Inline Mini Bar Visualization -->
+<div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden flex">
+<div class="bg-secondary h-full" style="width: 80%"></div>
+<div class="bg-tertiary h-full" style="width: 12%"></div>
+<div class="bg-outline h-full" style="width: 8%"></div>
+</div>
+<div class="flex items-center justify-between text-label-sm font-label-sm text-outline mt-space-xs">
+<span>٤ قنوات نشطة</span>
+<span>١ قناة قيد الإعداد</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 2: General & Automation Settings -->
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[22px]">tune</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">إعدادات النشر المتقدمة وتفضيلات الأمان</h3>
+</div>
+<div class="bg-surface-container-low rounded-xl p-space-xl shadow-xl flex flex-col gap-space-xl">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-xl">
+<!-- Column 1: Timezone & Safety Buffer -->
+<div class="flex flex-col gap-space-lg">
+<!-- Timezone Selection -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<label class="font-label-lg text-label-lg text-on-surface font-bold flex items-center gap-2" for="timezone-select">
+<span class="material-symbols-outlined text-[18px] text-tertiary">schedule</span>
+                  المنطقة الزمنية المعتمدة للجدولة
+                </label>
+<span class="font-label-sm text-label-sm text-outline">توقيت موثق للمحاكم</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-xs">تعتمد هذه المنطقة الزمنية لاحتساب أوقات الإرسال الدقيقة ومواءمة فترات الذروة الاستشارية.</p>
+<div class="relative w-full">
+<select class="w-full bg-surface-container px-space-md py-space-sm rounded-lg text-on-surface font-body-md text-body-md focus:ring-1 focus:ring-secondary focus:outline-none appearance-none cursor-pointer" id="timezone-select">
+<option selected="" value="riyadh">توقيت الرياض / مكة المكرمة (GMT+3) - المعتمد الرئيسي</option>
+<option value="cairo">توقيت القاهرة (GMT+2) - جمهورية مصر العربية</option>
+<option value="dubai">توقيت دبي / مسقط (GMT+4) - الخليج العربي</option>
+<option value="amman">توقيت عمّان / القدس الشريف (GMT+3)</option>
+</select>
+<span class="material-symbols-outlined absolute left-space-md top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
+</div>
+</div>
+<!-- Anti-Spam Safety Buffer -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<label class="font-label-lg text-label-lg text-on-surface font-bold flex items-center gap-2" for="buffer-range">
+<span class="material-symbols-outlined text-[18px] text-tertiary">shield</span>
+                  الفاصل الزمني الوقائي بين المنشورات (Anti-Spam Safety Buffer)
+                </label>
+<span class="font-label-lg text-label-lg text-secondary font-bold bg-surface-container px-space-sm py-0.5 rounded" id="buffer-val">١٥ دقيقة</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-xs">يحمي الحسابات المؤسسية من الحظر الخوارزمي عبر إدراج فترات تهدئة ذكية ومجدولة بين كل بث وآخر.</p>
+<div class="flex items-center gap-space-md bg-surface-container p-space-md rounded-lg">
+<span class="font-label-sm text-label-sm text-outline">٥ دقائق</span>
+<input class="w-full accent-secondary cursor-pointer h-2 bg-surface-container-high rounded-lg appearance-none" id="buffer-range" max="60" min="5" oninput="document.getElementById('buffer-val').textContent = this.value + ' دقيقة'" step="5" type="range" value="15"/>
+<span class="font-label-sm text-label-sm text-outline">٦٠ دقيقة</span>
+</div>
+</div>
+</div>
+<!-- Column 2: Notification Switches -->
+<div class="flex flex-col gap-space-md bg-surface-container p-space-lg rounded-xl">
+<span class="font-label-lg text-label-lg text-on-surface font-bold flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-tertiary">notifications_active</span>
+              إشعارات النشر والمتابعة اللحظية
+            </span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">حدد تنبيهات المستشار القانوني وفريق العمل في الوقت الفعلي.</p>
+<div class="flex flex-col gap-space-sm">
+<!-- Toggle 1: Email success -->
+<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container-high transition-colors">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-semibold">إشعار بالبريد الإلكتروني عند نجاح النشر</span>
+<span class="font-label-sm text-label-sm text-outline">تأكيد توثيقي فوري عند اكتمال النشر على كافة المنصات</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary"></div>
+</label>
+</div>
+<!-- Toggle 2: Immediate Failure Alert -->
+<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container-high transition-colors">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-semibold">إشعار فوري عند تعثر أو فشل أي منشور</span>
+<span class="font-label-sm text-label-sm text-outline">إرسال تنبيه أحمر عاجل للمستشار لمعالجة الخطأ فوراً</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary"></div>
+</label>
+</div>
+<!-- Toggle 3: Weekly Digest -->
+<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container-high transition-colors">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-semibold">تقرير أسبوعي ملخص لنشاط النشر الرقمي</span>
+<span class="font-label-sm text-label-sm text-outline">كشف تحليلي يضم نسب التفاعل، المشاهدات، والوصول القانوني</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary"></div>
+</label>
+</div>
+</div>
+</div>
+</div>
+<!-- Action Buttons Footer -->
+<div class="flex flex-col sm:flex-row items-center justify-between gap-space-md pt-space-lg bg-surface-container-lowest p-space-lg rounded-xl">
+<div class="flex items-center gap-space-xs text-outline">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span class="font-label-sm text-label-sm">يتم تشفير وتأمين كافة الرموز (Tokens) بموجب معايير 256-bit AES</span>
+</div>
+<div class="flex items-center gap-space-md w-full sm:w-auto">
+<button class="flex-1 sm:flex-initial px-space-lg py-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors font-label-lg text-label-lg" type="button">
+              استعادة الإعدادات الافتراضية
+            </button>
+<button class="flex-1 sm:flex-initial flex items-center justify-center gap-space-xs px-space-xl py-space-sm rounded-lg bg-secondary-container text-on-secondary-container hover:bg-secondary hover:text-on-secondary transition-all font-label-lg text-label-lg shadow-lg" type="button">
+<span class="material-symbols-outlined text-[20px]">save</span>
+<span>حفظ التغييرات</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Cairo', 'Manrope', sans-serif;
+  }
+  body {
+    @apply bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface transition-colors duration-300;
+    overscroll-behavior: none;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-light-surface-container-low dark:bg-dark-surface-container-low;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-light-outline-variant dark:bg-dark-outline-variant rounded-full;
+}

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import PlatformCard from './PlatformCard';
-import SystemSyncCard from './SystemSyncCard';
 import ConnectPlatformModal from './ConnectPlatformModal';
 import WhatsAppConnectModal from './WhatsAppConnectModal';
 import { HiOutlineShare } from 'react-icons/hi2';
@@ -9,7 +8,7 @@ const defaultPlatforms = [
   { id: 'facebook', name: 'فيسبوك (Facebook)', sub: 'الصفحة الرسمية والمجموعات', color: '#1877F2' },
   { id: 'instagram', name: 'إنستجرام (Instagram)', sub: 'المنشورات والريلز', color: '#E4405F' },
   { id: 'telegram', name: 'تليجرام (Telegram)', sub: 'القنوات العامة والمجموعات', color: '#24A1DE' },
-  { id: 'whatsapp', name: 'واتساب (WhatsApp Channel)', sub: 'ربط بالـ QR عبر Evolution API', color: '#25D366' },
+  { id: 'whatsapp', name: 'واتساب (WhatsApp Channel)', sub: 'ربط بالـ QR عبر WPPConnect', color: '#25D366' },
   { id: 'youtube', name: 'يوتيوب (YouTube)', sub: 'المقاطع والمنتدى', color: '#FF0000' },
 ];
 
@@ -63,7 +62,7 @@ export default function PlatformsGrid({ accounts = [], onSaveAccount, onDisconne
             />
           );
         })}
-        <SystemSyncCard connectedCount={connectedCount} totalCount={defaultPlatforms.length} />
+        
       </div>
 
       <ConnectPlatformModal

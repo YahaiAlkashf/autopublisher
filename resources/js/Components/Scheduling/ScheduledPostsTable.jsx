@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   HiOutlineMagnifyingGlass,
   HiOutlinePlay,
@@ -10,10 +10,12 @@ import {
   HiOutlineVideoCamera,
   HiOutlineLink,
   HiOutlineDocumentText,
-  HiOutlineClock,
-  HiOutlineExclamationCircle,
+  HiOutlineChevronRight,
+  HiOutlineChevronLeft,
 } from 'react-icons/hi2';
 import { FaFacebook, FaInstagram, FaTelegram, FaWhatsapp, FaYoutube } from 'react-icons/fa6';
+
+const ITEMS_PER_PAGE = 10;
 
 const platformIconMap = {
   facebook: { icon: FaFacebook, color: '#1877F2', name: 'فيسبوك' },
@@ -24,25 +26,26 @@ const platformIconMap = {
 };
 
 const statusBadgeStyles = {
-  active: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
-  scheduled: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
-  paused: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
-  published: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20',
-  failed: 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20',
+  active: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
+  scheduled: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
+  paused: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
+  published:
+    'bg-light-surface-container dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant',
+  failed: 'bg-red-500/10 text-red-700 dark:text-red-400',
 };
 
 const statusLabels = {
-  active: 'نشط • قيد التشغيل',
-  scheduled: 'مجدول للإطلاق',
-  paused: 'متوقف مؤقتاً',
-  published: 'تم النشر بنجاح',
-  failed: 'تعثر النشر',
+  active: 'نشط',
+  scheduled: 'مجدول',
+  paused: 'متوقف',
+  published: 'تم النشر',
+  failed: 'فشل',
 };
 
 const modeLabels = {
   now: 'فوري',
-  once: 'لمرة واحدة',
-  recurring: 'دوري متكرر',
+  once: 'مرة واحدة',
+  recurring: 'متكرر',
 };
 
 export default function ScheduledPostsTable({
@@ -55,6 +58,7 @@ export default function ScheduledPostsTable({
   const [search, setSearch] = useState('');
   const [activeTab, setActiveTab] = useState('all');
   const [selectedPlatform, setSelectedPlatform] = useState('all');
+  const [currentPage, setCurrentPage] = useState(1);
 
   const filteredPosts = posts.filter((post) => {
     const content = post.content || '';
@@ -82,43 +86,99 @@ export default function ScheduledPostsTable({
     return matchesSearch && matchesTab && matchesPlatform;
   });
 
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, activeTab, selectedPlatform]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredPosts.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * ITEMS_PER_PAGE;
+  const paginatedPosts = filteredPosts.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+
   const getMediaIcon = (type) => {
-    if (type === 'video') return <HiOutlineVideoCamera className="text-[14px]" />;
-    if (type === 'image') return <HiOutlinePhoto className="text-[14px]" />;
-    if (type === 'link') return <HiOutlineLink className="text-[14px]" />;
-    return <HiOutlineDocumentText className="text-[14px]" />;
+    if (type === 'video') return <HiOutlineVideoCamera className="text-[15px]" />;
+    if (type === 'image') return <HiOutlinePhoto className="text-[15px]" />;
+    if (type === 'link') return <HiOutlineLink className="text-[15px]" />;
+    return <HiOutlineDocumentText className="text-[15px]" />;
   };
 
+  const tabs = [
+    { id: 'all', label: 'الكل', count: posts.length },
+    {
+      id: 'active',
+      label: 'نشط ومجدول',
+      count: posts.filter((p) => p.status === 'active' || p.status === 'scheduled').length,
+    },
+    {
+      id: 'recurring',
+      label: 'متكرر',
+      count: posts.filter((p) => p.schedule_type === 'recurring').length,
+    },
+    {
+      id: 'paused',
+      label: 'متوقف',
+      count: posts.filter((p) => p.status === 'paused').length,
+    },
+    {
+      id: 'published',
+      label: 'تم النشر',
+      count: posts.filter((p) => p.status === 'published').length,
+    },
+  ];
+
+  const pageNumbers = Array.from({ length: totalPages }, (_, idx) => idx + 1);
+
   return (
-    <div className="bg-light-surface-container-low dark:bg-dark-surface-container-low rounded-2xl p-space-lg shadow-md border border-light-outline-variant/30 dark:border-dark-outline-variant/30 flex flex-col space-y-space-md">
-      {/* Header with Search and Filters */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
-        <div>
-          <h2 className="text-headline-sm font-bold text-light-on-surface dark:text-dark-on-surface">
-            جدول قائمة المنشورات المجدولة
-          </h2>
-          <p className="text-body-sm text-light-outline dark:text-dark-outline mt-0.5">
-            متابعة حالة المنشورات، مواعيد الإطلاق التلقائي، وتعديل الجدولة
-          </p>
+    <div className="w-full rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant/50 overflow-hidden">
+      {/* Toolbar */}
+      <div className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-light-outline-variant/50 dark:border-dark-outline-variant/40">
+        {/* Filter Tabs */}
+        <div className="flex items-center gap-1 overflow-x-auto">
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-body-sm transition-colors whitespace-nowrap ${
+                  isActive
+                    ? 'bg-emerald-600 text-white font-semibold'
+                    : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container'
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span
+                  className={`text-[11px] px-1.5 py-0.2 rounded-md tabular-nums ${
+                    isActive
+                      ? 'bg-white/20 text-white'
+                      : 'bg-light-surface-container dark:bg-dark-surface-container text-light-outline dark:text-dark-outline'
+                  }`}
+                >
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Search Input */}
-        <div className="flex items-center gap-3">
-          <div className="relative w-full sm:w-72">
-            <HiOutlineMagnifyingGlass className="absolute right-3 top-1/2 -translate-y-1/2 text-light-outline dark:text-dark-outline text-[18px]" />
+        {/* Search & Platform Select */}
+        <div className="flex items-center gap-2.5">
+          <div className="relative flex-1 sm:w-64">
+            <HiOutlineMagnifyingGlass className="absolute right-3 top-1/2 -translate-y-1/2 text-light-outline dark:text-dark-outline text-[16px]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="بحث في محتوى المنشور..."
-              className="w-full pl-3 pr-9 py-2 rounded-xl bg-light-surface-container dark:bg-dark-surface-container placeholder:text-light-outline dark:placeholder:text-dark-outline text-body-sm border border-light-outline-variant/30 dark:border-dark-outline-variant/30 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              placeholder="بحث في المنشورات..."
+              className="w-full pl-3 pr-9 py-1.5 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container text-body-sm placeholder:text-light-outline dark:placeholder:text-dark-outline border border-light-outline-variant/50 dark:border-dark-outline-variant/50 focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
           <select
             value={selectedPlatform}
             onChange={(e) => setSelectedPlatform(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-light-surface-container dark:bg-dark-surface-container text-body-sm font-medium border border-light-outline-variant/30 dark:border-dark-outline-variant/30 focus:border-blue-500 focus:outline-none cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container text-body-sm border border-light-outline-variant/50 dark:border-dark-outline-variant/50 focus:border-emerald-500 focus:outline-none cursor-pointer"
           >
             <option value="all">كل المنصات</option>
             <option value="facebook">فيسبوك</option>
@@ -130,83 +190,28 @@ export default function ScheduledPostsTable({
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex items-center gap-1.5 p-1 rounded-xl bg-light-surface-container dark:bg-dark-surface-container overflow-x-auto">
-        {[
-          { id: 'all', label: 'الكل', count: posts.length },
-          {
-            id: 'active',
-            label: 'نشط ومجدول',
-            count: posts.filter((p) => p.status === 'active' || p.status === 'scheduled').length,
-          },
-          {
-            id: 'recurring',
-            label: 'دوري متكرر',
-            count: posts.filter((p) => p.schedule_type === 'recurring').length,
-          },
-          {
-            id: 'paused',
-            label: 'متوقف مؤقتاً',
-            count: posts.filter((p) => p.status === 'paused').length,
-          },
-          {
-            id: 'published',
-            label: 'تم النشر',
-            count: posts.filter((p) => p.status === 'published').length,
-          },
-        ].map((tab) => {
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-body-sm transition-all whitespace-nowrap ${
-                isActive
-                  ? 'bg-blue-600 text-white font-bold shadow-sm'
-                  : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface font-medium hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span
-                className={`text-[11px] px-1.5 py-0.5 rounded-full font-bold ${
-                  isActive
-                    ? 'bg-white/20 text-white'
-                    : 'bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-outline dark:text-dark-outline'
-                }`}
-              >
-                {tab.count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Table */}
-      <div className="overflow-x-auto rounded-xl border border-light-outline-variant/20 dark:border-dark-outline-variant/20">
-        <table className="w-full text-right border-collapse min-w-[760px]">
+      {/* Full-Width Table */}
+      <div className="w-full overflow-x-auto">
+        <table className="w-full text-right border-collapse min-w-[800px]">
           <thead>
-            <tr className="bg-light-surface-container dark:bg-dark-surface-container text-light-outline dark:text-dark-outline text-label-md border-b border-light-outline-variant/20 dark:border-dark-outline-variant/20">
-              <th className="py-3 px-4 font-bold">المنشور والمحتوى</th>
-              <th className="py-3 px-4 font-bold">المنصات</th>
-              <th className="py-3 px-4 font-bold">توقيت النشر القادم</th>
-              <th className="py-3 px-4 font-bold">النمط</th>
-              <th className="py-3 px-4 font-bold">الحالة</th>
-              <th className="py-3 px-4 text-left font-bold">الإجراءات</th>
+            <tr className="bg-light-surface-container-low/70 dark:bg-dark-surface-container/60 text-light-outline dark:text-dark-outline text-label-md border-b border-light-outline-variant/50 dark:border-dark-outline-variant/40">
+              <th className="py-3 px-4 font-semibold w-[38%]">المنشور</th>
+              <th className="py-3 px-4 font-semibold">المنصات</th>
+              <th className="py-3 px-4 font-semibold">موعد النشر</th>
+              <th className="py-3 px-4 font-semibold">النمط</th>
+              <th className="py-3 px-4 font-semibold">الحالة</th>
+              <th className="py-3 px-4 text-left font-semibold">إجراءات</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-light-outline-variant/20 dark:divide-dark-outline-variant/20">
-            {filteredPosts.length === 0 ? (
+          <tbody className="divide-y divide-light-outline-variant/40 dark:divide-dark-outline-variant/30">
+            {paginatedPosts.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-12 text-center text-light-outline dark:text-dark-outline">
-                  <div className="flex flex-col items-center justify-center gap-2">
-                    <HiOutlineExclamationCircle className="text-[28px] text-light-outline" />
-                    <p className="text-body-sm font-medium">لا توجد منشورات في هذا القسم حالياً.</p>
-                  </div>
+                <td colSpan={6} className="py-14 text-center text-body-sm text-light-outline dark:text-dark-outline">
+                  لا توجد منشورات مطابقة للعرض حالياً.
                 </td>
               </tr>
             ) : (
-              filteredPosts.map((post) => {
+              paginatedPosts.map((post) => {
                 const isPaused = post.status === 'paused';
                 const isPublished = post.status === 'published';
                 const badgeStyle = statusBadgeStyles[post.status] || statusBadgeStyles.active;
@@ -216,99 +221,94 @@ export default function ScheduledPostsTable({
                 return (
                   <tr
                     key={post.id}
-                    className="hover:bg-light-surface-container/50 dark:hover:bg-dark-surface-container/50 transition-colors group"
+                    className="hover:bg-light-surface-container-low/60 dark:hover:bg-dark-surface-container/40 transition-colors"
                   >
-                    {/* Content Preview */}
-                    <td className="py-4 px-4 max-w-xs">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          {post.media_type && post.media_type !== 'none' && (
-                            <span
-                              className="p-1 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-blue-500 shrink-0"
-                              title={post.media_type}
-                            >
-                              {getMediaIcon(post.media_type)}
-                            </span>
-                          )}
-                          <span className="font-bold text-body-sm text-light-on-surface dark:text-dark-on-surface group-hover:text-blue-600 transition-colors line-clamp-1">
-                            {post.title || post.content?.slice(0, 50)}
+                    {/* Content */}
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-start gap-2.5">
+                        {post.media_type && post.media_type !== 'none' && (
+                          <span
+                            className="mt-0.5 text-emerald-600 dark:text-emerald-400 shrink-0"
+                            title={post.media_type}
+                          >
+                            {getMediaIcon(post.media_type)}
                           </span>
+                        )}
+                        <div className="min-w-0">
+                          <p className="text-body-sm font-semibold text-light-on-surface dark:text-dark-on-surface line-clamp-1">
+                            {post.title || post.content?.slice(0, 65)}
+                          </p>
+                          {post.title && (
+                            <p className="text-[12px] text-light-outline dark:text-dark-outline line-clamp-1 mt-0.5">
+                              {post.content}
+                            </p>
+                          )}
                         </div>
-                        <p className="text-[12px] text-light-outline dark:text-dark-outline line-clamp-2 leading-relaxed">
-                          {post.content}
-                        </p>
                       </div>
                     </td>
 
                     {/* Platforms */}
-                    <td className="py-4 px-4">
-                      <div className="flex items-center gap-1.5 flex-wrap">
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-2">
                         {Array.isArray(post.platforms) && post.platforms.length > 0 ? (
                           post.platforms.map((p) => {
                             const cfg = platformIconMap[p];
                             if (!cfg) return null;
                             const Icon = cfg.icon;
                             return (
-                              <span
-                                key={p}
-                                className="w-7 h-7 rounded-lg flex items-center justify-center shadow-xs"
-                                style={{ backgroundColor: `${cfg.color}15`, color: cfg.color }}
-                                title={cfg.name}
-                              >
-                                <Icon className="text-[14px]" />
+                              <span key={p} title={cfg.name} className="inline-flex">
+                                <Icon className="text-[16px]" style={{ color: cfg.color }} />
                               </span>
                             );
                           })
                         ) : (
-                          <span className="text-[11px] text-light-outline">كافة القنوات</span>
+                          <span className="text-label-sm text-light-outline">الكل</span>
                         )}
                       </div>
                     </td>
 
                     {/* Timing */}
-                    <td className="py-4 px-4">
-                      <div className="flex flex-col gap-0.5">
-                        <div className="flex items-center gap-1.5 text-body-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
-                          <HiOutlineClock className="text-blue-500 text-[16px] shrink-0" />
-                          <span>{post.next_run_at || post.last_published_at || 'الآن'}</span>
-                        </div>
+                    <td className="py-3.5 px-4">
+                      <div className="flex flex-col">
+                        <span className="text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                          {post.next_run_at || post.last_published_at || 'الآن'}
+                        </span>
                         {post.repeat_interval_minutes && post.schedule_type === 'recurring' && (
                           <span className="text-[11px] text-light-outline dark:text-dark-outline">
-                            يتكرر كل {Math.round(post.repeat_interval_minutes / 60)} ساعة
+                            كل {Math.round(post.repeat_interval_minutes / 60)} ساعة
                           </span>
                         )}
                       </div>
                     </td>
 
                     {/* Mode */}
-                    <td className="py-4 px-4">
-                      <span className="inline-flex items-center gap-1 text-label-sm font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant bg-light-surface-container dark:bg-dark-surface-container px-2.5 py-1 rounded-lg">
+                    <td className="py-3.5 px-4">
+                      <span className="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                         {modeLabel}
                       </span>
                     </td>
 
-                    {/* Status Badge */}
-                    <td className="py-4 px-4">
+                    {/* Status */}
+                    <td className="py-3.5 px-4">
                       <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-label-sm font-bold border ${badgeStyle}`}
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-label-sm font-semibold ${badgeStyle}`}
                       >
-                        <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
                         {statusLabel}
                       </span>
                     </td>
 
-                    {/* Actions */}
-                    <td className="py-4 px-4 text-left">
-                      <div className="flex items-center justify-end gap-1">
+                    {/* Colored Actions */}
+                    <td className="py-3.5 px-4 text-left">
+                      <div className="flex items-center justify-end gap-1.5">
                         {!isPublished && (
                           <button
                             type="button"
                             onClick={() => onToggleStatus(post.id)}
-                            title={isPaused ? 'استئناف النشر' : 'إيقاف مؤقت'}
-                            className={`p-2 rounded-xl transition-all ${
+                            title={isPaused ? 'استئناف' : 'إيقاف مؤقت'}
+                            className={`p-1.5 rounded-lg transition-colors ${
                               isPaused
-                                ? 'bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20'
-                                : 'bg-amber-500/10 text-amber-600 hover:bg-amber-500/20'
+                                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20'
+                                : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20'
                             }`}
                           >
                             {isPaused ? (
@@ -323,8 +323,8 @@ export default function ScheduledPostsTable({
                           <button
                             type="button"
                             onClick={() => onPublishNow(post.id)}
-                            title="نشر فوري الآن"
-                            className="p-2 rounded-xl bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 transition-all"
+                            title="نشر الآن"
+                            className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition-colors"
                           >
                             <HiOutlinePaperAirplane className="text-[16px]" />
                           </button>
@@ -333,8 +333,8 @@ export default function ScheduledPostsTable({
                         <button
                           type="button"
                           onClick={() => onEdit(post)}
-                          title="تعديل المنشور"
-                          className="p-2 rounded-xl bg-light-surface-container dark:bg-dark-surface-container hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-light-outline dark:text-dark-outline hover:text-light-on-surface transition-all"
+                          title="تعديل"
+                          className="p-1.5 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:bg-sky-500/20 transition-colors"
                         >
                           <HiOutlinePencilSquare className="text-[16px]" />
                         </button>
@@ -342,8 +342,8 @@ export default function ScheduledPostsTable({
                         <button
                           type="button"
                           onClick={() => onDelete(post.id)}
-                          title="حذف المنشور"
-                          className="p-2 rounded-xl bg-red-500/10 text-red-600 hover:bg-red-500/20 transition-all"
+                          title="حذف"
+                          className="p-1.5 rounded-lg bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-500/20 transition-colors"
                         >
                           <HiOutlineTrash className="text-[16px]" />
                         </button>
@@ -356,6 +356,56 @@ export default function ScheduledPostsTable({
           </tbody>
         </table>
       </div>
+
+      {/* Pagination Footer */}
+      {filteredPosts.length > 0 && (
+        <div className="px-4 py-3 border-t border-light-outline-variant/50 dark:border-dark-outline-variant/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-light-surface-container-low/40 dark:bg-dark-surface-container/30">
+          <span className="text-label-md text-light-outline dark:text-dark-outline tabular-nums">
+            عرض {startIndex + 1} – {Math.min(startIndex + ITEMS_PER_PAGE, filteredPosts.length)} من{' '}
+            {filteredPosts.length}
+          </span>
+
+          <div className="flex items-center gap-1 self-end sm:self-auto">
+            <button
+              type="button"
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              disabled={safePage === 1}
+              className="p-1.5 rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant/50 text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container disabled:opacity-40 disabled:pointer-events-none transition-colors"
+              title="الصفحة السابقة"
+            >
+              <HiOutlineChevronRight className="text-[16px]" />
+            </button>
+
+            {pageNumbers.map((page) => {
+              const isCurrent = page === safePage;
+              return (
+                <button
+                  key={page}
+                  type="button"
+                  onClick={() => setCurrentPage(page)}
+                  className={`min-w-[32px] h-8 px-2 rounded-lg text-body-sm tabular-nums transition-colors ${
+                    isCurrent
+                      ? 'bg-emerald-600 text-white font-semibold'
+                      : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container'
+                  }`}
+                >
+                  {page}
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              disabled={safePage === totalPages}
+              className="p-1.5 rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant/50 text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container disabled:opacity-40 disabled:pointer-events-none transition-colors"
+              title="الصفحة التالية"
+            >
+              <HiOutlineChevronLeft className="text-[16px]" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

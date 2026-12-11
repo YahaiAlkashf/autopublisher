@@ -86,11 +86,11 @@ export default function Settings({ setting, accounts = [] }) {
             onSaveAccount={handleSaveAccount}
             onDisconnectAccount={handleDisconnectAccount}
           />
-          <AutomationSettings
+          {/* <AutomationSettings
             setting={setting}
             onSaveSettings={handleSaveSettings}
             onRegenerateSecret={handleRegenerateSecret}
-          />
+          /> */}
         </div>
       </AppLayout>
     </>

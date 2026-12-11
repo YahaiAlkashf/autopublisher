@@ -17,6 +17,7 @@ export default function WhatsAppConnectModal({ isOpen, account, onClose }) {
   const [qrCode, setQrCode] = useState(null);
   const [phoneInput, setPhoneInput] = useState('');
   const [pairingCode, setPairingCode] = useState(null);
+  const [isRequestingCode, setIsRequestingCode] = useState(false);
   const [channels, setChannels] = useState([]);
   const [channelInput, setChannelInput] = useState('');
   const [channelName, setChannelName] = useState('');
@@ -59,7 +60,7 @@ export default function WhatsAppConnectModal({ isOpen, account, onClose }) {
       const data = await res.json();
 
       if (!res.ok || data.error) {
-        setErrorMsg(data.error || data.message || 'تعذر الاتصال بخادم Evolution API');
+        setErrorMsg(data.error || data.message || 'تعذر الاتصال بخادم الواتساب (GOWA).');
         setStep('error');
         return;
       }
@@ -69,10 +70,10 @@ export default function WhatsAppConnectModal({ isOpen, account, onClose }) {
         return;
       }
 
-      if (data.qrcode) {
-        setQrCode(data.qrcode);
+      if (data.qrcode || data.state === 'INITIALIZING' || data.state === 'QRCODE' || data.state === 'STARTING') {
+        if (data.qrcode) setQrCode(data.qrcode);
         setStep('qr');
-        startTimers();
+        startTimers(true);
       } else {
         setErrorMsg('لم يتم استلام رمز QR من الخادم. اضغط إعادة تهيئة الجلسة.');
         setStep('error');
@@ -111,6 +112,8 @@ export default function WhatsAppConnectModal({ isOpen, account, onClose }) {
 
     setPairingCode(null);
     setErrorMsg('');
+    setIsRequestingCode(true);
+    stopTimers();
 
     try {
       const res = await fetch('/whatsapp/connect', {
@@ -129,17 +132,20 @@ export default function WhatsAppConnectModal({ isOpen, account, onClose }) {
         return;
       }
 
-      if (data.pairingCode) {
-        setPairingCode(data.pairingCode);
-        startTimers();
+      const code = data.pairingCode || data.pair_code;
+      if (code) {
+        setPairingCode(code);
+        startTimers(false); // فحص الحالة فقط بدون تحديث QR
       } else if (data.qrcode) {
         setQrCode(data.qrcode);
         setErrorMsg('لم يُرجع الخادم كود ربط بالهاتف، يمكنك مسح الـ QR أو المحاولة مجدداً.');
       } else {
-        setErrorMsg(data.error || 'تعذر توليد كود الربط بالهاتف.');
+        setErrorMsg(data.error || data.message || 'تعذر توليد كود الربط بالهاتف.');
       }
     } catch {
       setErrorMsg('حدث خطأ أثناء طلب كود الربط.');
+    } finally {
+      setIsRequestingCode(false);
     }
   };
 
@@ -166,10 +172,12 @@ export default function WhatsAppConnectModal({ isOpen, account, onClose }) {
     }
   };
 
-  const startTimers = () => {
+  const startTimers = (includeQrRefresh = true) => {
     stopTimers();
     statusPollRef.current = setInterval(fetchStatusAndChannels, 3000);
-    qrRefreshRef.current = setInterval(refreshQrOnly, 18000);
+    if (includeQrRefresh) {
+      qrRefreshRef.current = setInterval(refreshQrOnly, 18000);
+    }
   };
 
   useEffect(() => {
@@ -237,10 +245,10 @@ export default function WhatsAppConnectModal({ isOpen, account, onClose }) {
             </div>
             <div>
               <h3 className="text-headline-sm font-bold text-light-on-surface dark:text-dark-on-surface">
-                ربط قناة الواتساب (Evolution API)
+                ربط قناة الواتساب
               </h3>
               <p className="text-[12px] text-light-outline dark:text-dark-outline">
-                امسح رمز الـ QR من هاتفك أو اربط برقم الهاتف ثم حدد القناة
+                اربط حسابك بالـ QR أو رقم الهاتف ثم حدد قناة النشر
               </p>
             </div>
           </div>
@@ -259,7 +267,7 @@ export default function WhatsAppConnectModal({ isOpen, account, onClose }) {
             <div className="py-12 flex flex-col items-center justify-center gap-3 text-center">
               <HiOutlineArrowPath className="text-[36px] text-emerald-500 animate-spin" />
               <p className="text-body-sm font-bold text-light-on-surface dark:text-dark-on-surface">
-                جاري تجهيز جلسة واتساب جديدة وتوليد رمز QR صالح...
+                جاري تجهيز جلسة واتساب وتوليد رمز QR...
               </p>
             </div>
           )}
@@ -286,7 +294,11 @@ export default function WhatsAppConnectModal({ isOpen, account, onClose }) {
               <div className="flex items-center gap-1.5 p-1 rounded-xl bg-light-surface-container dark:bg-dark-surface-container">
                 <button
                   type="button"
-                  onClick={() => setAuthTab('qr')}
+                  onClick={() => {
+                    setAuthTab('qr');
+                    setErrorMsg('');
+                    startTimers(true);
+                  }}
                   className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold transition-all ${
                     authTab === 'qr'
                       ? 'bg-emerald-600 text-white shadow-sm'
@@ -298,7 +310,11 @@ export default function WhatsAppConnectModal({ isOpen, account, onClose }) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setAuthTab('pairing')}
+                  onClick={() => {
+                    setAuthTab('pairing');
+                    setErrorMsg('');
+                    stopTimers();
+                  }}
                   className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold transition-all ${
                     authTab === 'pairing'
                       ? 'bg-emerald-600 text-white shadow-sm'
@@ -321,8 +337,9 @@ export default function WhatsAppConnectModal({ isOpen, account, onClose }) {
                         style={{ imageRendering: 'pixelated' }}
                       />
                     ) : (
-                      <div className="w-64 h-64 flex items-center justify-center">
-                        <HiOutlineQrCode className="text-[64px] text-slate-400" />
+                      <div className="w-64 h-64 flex flex-col items-center justify-center gap-3 text-slate-500">
+                        <HiOutlineArrowPath className="text-[40px] text-emerald-500 animate-spin" />
+                        <span className="text-xs font-bold">جاري توليد رمز QR...</span>
                       </div>
                     )}
                   </div>
@@ -375,9 +392,10 @@ export default function WhatsAppConnectModal({ isOpen, account, onClose }) {
 
                   <button
                     type="submit"
-                    className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-body-sm font-bold transition-all"
+                    disabled={isRequestingCode}
+                    className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-body-sm font-bold transition-all disabled:opacity-50"
                   >
-                    توليد كود الربط (8 أحرف)
+                    {isRequestingCode ? 'جاري توليد الكود...' : 'توليد كود الربط (8 أحرف)'}
                   </button>
 
                   {pairingCode && (
@@ -456,7 +474,7 @@ export default function WhatsAppConnectModal({ isOpen, account, onClose }) {
                   dir="ltr"
                 />
                 <span className="text-[11px] text-light-outline dark:text-dark-outline block leading-relaxed">
-                  أدخل معرّف القناة الذي ينتهي بـ <code className="font-mono text-emerald-500">@newsletter</code> (يمكنك الحصول عليه من WhatsApp Web بفتح القناة أو من بيانات الجلسة).
+                  أدخل معرّف القناة الذي ينتهي بـ <code className="font-mono text-emerald-500">@newsletter</code> (أو اخترها مباشرة من القائمة أعلاه).
                 </span>
               </div>
 

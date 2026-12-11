@@ -2,18 +2,6 @@
 
 return [
 
-    /*
-    |--------------------------------------------------------------------------
-    | Third Party Services
-    |--------------------------------------------------------------------------
-    |
-    | This file is for storing the credentials for third party services such
-    | as Resend, Postmark, AWS, and more. This file provides the de facto
-    | location for this type of information, allowing packages to have
-    | a conventional file to locate the various service credentials.
-    |
-    */
-
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
@@ -38,6 +26,17 @@ return [
     'evolution' => [
         'url' => rtrim(env('EVOLUTION_API_URL', 'http://127.0.0.1:8085'), '/'),
         'key' => env('EVOLUTION_API_KEY', 'autopublisher-evolution-key-2026'),
+    ],
+
+    'wppconnect' => [
+        'url' => rtrim(env('WPPCONNECT_URL', 'http://127.0.0.1:21465'), '/'),
+        'secret_key' => env('WPPCONNECT_SECRET_KEY', 'autopublisher-wpp-secret-2026'),
+    ],
+
+    'gowa' => [
+        'url' => rtrim(env('GOWA_URL', 'http://127.0.0.1:3000'), '/'),
+        'username' => env('GOWA_USERNAME', 'admin'),
+        'password' => env('GOWA_PASSWORD', 'autopublisher2026'),
     ],
 
     'n8n' => [

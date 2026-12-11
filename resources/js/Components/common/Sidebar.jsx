@@ -5,7 +5,6 @@ import {
   HiOutlineCalendarDays,
   HiOutlineCog6Tooth,
   HiOutlineUsers,
-  HiSparkles,
   HiOutlineUser,
   HiArrowRightOnRectangle,
 } from 'react-icons/hi2';
@@ -16,15 +15,15 @@ export default function Sidebar() {
   const isAdmin = user?.role === 'admin';
 
   const navItems = [
-    { path: '/dashboard', label: 'لوحة التحكم الرئيسية', icon: HiOutlineSquares2X2 },
-    { path: '/scheduling', label: 'الجدولة وإدارة المحتوى', icon: HiOutlineCalendarDays },
-    { path: '/settings', label: 'المنصات وإعدادات النظام', icon: HiOutlineCog6Tooth },
+    { path: '/dashboard', label: 'لوحة التحكم', icon: HiOutlineSquares2X2 },
+    { path: '/scheduling', label: 'الجدولة والمنشورات', icon: HiOutlineCalendarDays },
+    { path: '/settings', label: 'المنصات والإعدادات', icon: HiOutlineCog6Tooth },
   ];
 
   if (isAdmin) {
     navItems.push({
       path: '/admin/users',
-      label: 'إدارة المستخدمين (المدير)',
+      label: 'إدارة المستخدمين',
       icon: HiOutlineUsers,
     });
   }
@@ -34,53 +33,51 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="fixed right-0 top-0 h-full w-72 bg-light-surface-container-low dark:bg-dark-surface-container-low z-50 flex flex-col justify-between shadow-xl border-l border-light-outline-variant/30 dark:border-dark-outline-variant/30 select-none">
+    <aside className="fixed right-0 top-0 h-full w-72 bg-light-surface-container-lowest dark:bg-dark-surface-container-low z-50 flex flex-col justify-between border-l border-light-outline-variant/60 dark:border-dark-outline-variant/50 select-none">
       {/* Top */}
       <div className="flex flex-col">
-        {/* Logo */}
-        <div className="h-20 px-space-md flex items-center justify-between bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b border-light-outline-variant/20 dark:border-dark-outline-variant/20">
-          <Link href="/dashboard" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
-              <HiSparkles className="text-[22px]" />
+        {/* Brand */}
+        <div className="h-16 px-5 flex items-center border-b border-light-outline-variant/50 dark:border-dark-outline-variant/40">
+          <Link href="/dashboard" className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-body-md shrink-0">
+              A
             </div>
             <div className="flex flex-col">
-              <span className="text-headline-sm text-light-on-surface dark:text-dark-on-surface tracking-tight font-extrabold">
+              <span className="text-body-lg font-bold text-light-on-surface dark:text-dark-on-surface leading-tight">
                 AutoPublisher
               </span>
-              <span className="text-label-sm text-light-outline dark:text-dark-outline font-medium">
-                الأتمتة والنشر الذكي
+              <span className="text-[11px] text-light-outline dark:text-dark-outline">
+                إدارة ونشر المحتوى
               </span>
             </div>
           </Link>
         </div>
 
-        {/* Menu label */}
-        <div className="px-space-md pt-space-md pb-space-xs">
-          <span className="text-[11px] text-light-outline dark:text-dark-outline uppercase tracking-wider font-bold block">
-            القائمة الرئيسية
-          </span>
-        </div>
-
-        {/* Nav */}
-        <nav className="flex flex-col gap-1.5 px-space-sm">
+        {/* Navigation */}
+        <nav className="flex flex-col gap-1 p-3 mt-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive =
               url === item.path ||
               (item.path === '/dashboard' && url === '/') ||
               (item.path !== '/' && url.startsWith(item.path));
+
             return (
               <Link
                 key={item.path}
                 href={item.path}
-                className={`flex items-center gap-3 px-space-md py-2.5 rounded-xl transition-all ${
+                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-body-sm transition-colors ${
                   isActive
-                    ? 'bg-blue-600 text-white font-bold shadow-md shadow-blue-600/20'
-                    : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-medium'
+                    ? 'bg-emerald-600 text-white font-semibold'
+                    : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-medium'
                 }`}
               >
-                <Icon className={`text-[20px] ${isActive ? 'text-white' : 'text-light-outline dark:text-dark-outline'}`} />
-                <span className="text-body-sm">{item.label}</span>
+                <Icon
+                  className={`text-[19px] shrink-0 ${
+                    isActive ? 'text-white' : 'text-light-outline dark:text-dark-outline'
+                  }`}
+                />
+                <span>{item.label}</span>
               </Link>
             );
           })}
@@ -88,34 +85,38 @@ export default function Sidebar() {
       </div>
 
       {/* Bottom */}
-      <div className="flex flex-col p-space-md gap-3 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-t border-light-outline-variant/20 dark:border-dark-outline-variant/20">
+      <div className="flex flex-col p-4 gap-3 border-t border-light-outline-variant/50 dark:border-dark-outline-variant/40">
         <ThemeToggle />
 
-        <div className="flex items-center gap-3 p-2.5 rounded-xl bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/20 dark:border-dark-outline-variant/20">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow">
-            <HiOutlineUser className="text-[20px]" />
+        <div className="flex items-center gap-3 p-2.5 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/50 dark:border-dark-outline-variant/40">
+          <div className="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <HiOutlineUser className="text-[18px]" />
           </div>
           <div className="flex flex-col min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-body-sm text-light-on-surface dark:text-dark-on-surface font-bold truncate">
-                {user?.name || 'مدير الحساب'}
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="text-body-sm font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
+                {user?.name || 'حساب المستخدم'}
               </span>
-              <span className="px-1.5 py-0.5 rounded text-[10px] leading-tight bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold shrink-0">
-                {isAdmin ? 'مدير' : 'نشط'}
-              </span>
+              {isAdmin && (
+                <span className="px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-semibold shrink-0">
+                  مدير
+                </span>
+              )}
             </div>
-            <span className="text-[11px] text-light-outline dark:text-dark-outline truncate">
-              {user?.email || 'إدارة ونشر المحتوى الرقمي'}
-            </span>
+            {user?.email && (
+              <span className="text-[11px] text-light-outline dark:text-dark-outline truncate">
+                {user.email}
+              </span>
+            )}
           </div>
         </div>
 
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-body-sm font-bold transition-colors"
+          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-red-600 dark:text-red-400 hover:bg-red-500/10 text-body-sm font-semibold transition-colors"
         >
-          <HiArrowRightOnRectangle className="text-[18px]" />
+          <HiArrowRightOnRectangle className="text-[17px]" />
           <span>تسجيل الخروج</span>
         </button>
       </div>

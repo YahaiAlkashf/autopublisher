@@ -92,7 +92,7 @@ class PostController extends Controller
 
         $validated = $request->validate([
             'content' => ['sometimes', 'required', 'string'],
-            'media' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,mp4,mov', 'max:51200'],
+            'media' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,mp4,mov', 'max:204800'],
             'platforms' => ['sometimes', 'required', 'array', 'min:1'],
             'platforms.*' => ['string', 'in:facebook,x,instagram,linkedin,whatsapp,telegram,youtube'],
             'schedule_type' => ['sometimes', 'required', 'string', 'in:now,once,recurring'],

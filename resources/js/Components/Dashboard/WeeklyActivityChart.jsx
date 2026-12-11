@@ -1,75 +1,138 @@
-import { HiOutlineChartBar, HiOutlineLightBulb } from 'react-icons/hi2';
+const ARABIC_DAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+const JS_DAY_TO_INDEX = { 6: 0, 0: 1, 1: 2, 2: 3, 3: 4, 4: 5, 5: 6 };
 
-const bars = [
-  { day: 'السبت', h1: 65, h2: 30 },
-  { day: 'الأحد', h1: 110, h2: 45 },
-  { day: 'الاثنين', h1: 135, h2: 50 },
-  { day: 'الثلاثاء', h1: 95, h2: 40 },
-  { day: 'الأربعاء', h1: 145, h2: 55 },
-  { day: 'الخميس', h1: 105, h2: 35 },
-  { day: 'الجمعة', h1: 75, h2: 25 },
-];
+function normalizeChartData(chartData, posts) {
+  if (Array.isArray(chartData) && chartData.length > 0) {
+    return chartData.map((item) => {
+      const published = Number(item.published ?? item.success ?? item.count ?? item.total ?? 0);
+      const scheduled = Number(item.scheduled ?? item.pending ?? item.active ?? 0);
+      return {
+        label: item.day || item.label || item.date || '-',
+        published,
+        scheduled,
+        total: published + scheduled,
+      };
+    });
+  }
 
-export default function WeeklyActivityChart() {
+  const buckets = ARABIC_DAYS.map((day) => ({
+    label: day,
+    published: 0,
+    scheduled: 0,
+    total: 0,
+  }));
+
+  if (Array.isArray(posts)) {
+    posts.forEach((post) => {
+      const rawDate = post.last_published_at || post.next_run_at || post.created_at;
+      if (!rawDate) return;
+      const d = new Date(String(rawDate).replace(' ', 'T'));
+      if (Number.isNaN(d.getTime())) return;
+      const idx = JS_DAY_TO_INDEX[d.getDay()];
+      if (idx === undefined) return;
+
+      if (post.status === 'published') {
+        buckets[idx].published += 1;
+      } else {
+        buckets[idx].scheduled += 1;
+      }
+      buckets[idx].total += 1;
+    });
+  }
+
+  return buckets;
+}
+
+export default function WeeklyActivityChart({ chartData = [], posts = [] }) {
+  const data = normalizeChartData(chartData, posts);
+  const totalActivity = data.reduce((sum, item) => sum + item.total, 0);
+  const maxVal = Math.max(...data.map((d) => Math.max(d.published, d.scheduled, d.total)), 1);
+
+  const busiestDay =
+    totalActivity > 0
+      ? data.reduce((best, cur) => (cur.total > best.total ? cur : best), data[0])
+      : null;
+
   return (
-    <div className="bg-light-surface-container-low dark:bg-dark-surface-container-low rounded-2xl p-space-lg shadow-md border border-light-outline-variant/30 dark:border-dark-outline-variant/30 flex flex-col space-y-space-lg">
+    <div className="h-full rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant/50 p-5 flex flex-col justify-between gap-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <HiOutlineChartBar className="text-blue-500 text-[22px]" />
-            <h2 className="text-headline-sm font-bold text-light-on-surface dark:text-dark-on-surface">
-              نشاط النشر وتوزيع المنشورات على مدار الأسبوع
-            </h2>
-          </div>
-          <p className="text-body-sm text-light-outline dark:text-dark-outline mt-1">
-            معدل المنشورات المنفذة والمجدولة تلقائياً يومياً عبر مختلف القنوات
+          <h2 className="text-headline-sm font-bold text-light-on-surface dark:text-dark-on-surface">
+            نشاط النشر الأسبوعي
+          </h2>
+          <p className="text-body-sm text-light-outline dark:text-dark-outline mt-0.5">
+            توزيع المنشورات المنفذة والمجدولة خلال الأسبوع
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3 text-label-sm">
-          <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded bg-blue-600" />
-            <span className="text-light-on-surface-variant dark:text-dark-on-surface-variant font-medium">المنشورات الأساسية</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded bg-amber-500" />
-            <span className="text-light-on-surface-variant dark:text-dark-on-surface-variant font-medium">القصص والتحديثات</span>
-          </div>
-        </div>
-      </div>
 
-      {/* Chart Bars */}
-      <div className="w-full h-64 flex items-end justify-between gap-2 sm:gap-space-md px-space-sm pt-space-md">
-        {bars.map((b) => (
-          <div key={b.day} className="flex-1 flex flex-col items-center justify-end gap-1 h-full">
-            <div className="w-full flex items-end justify-center gap-1.5 h-full">
-              <div
-                className="w-3 sm:w-5 rounded-t-lg bg-blue-600 transition-all duration-500 hover:opacity-85"
-                style={{ height: `${(b.h1 / 180) * 100}%` }}
-                title={`${b.day}: ${b.h1} منشور أساسي`}
-              />
-              <div
-                className="w-3 sm:w-5 rounded-t-lg bg-amber-500 transition-all duration-500 hover:opacity-85"
-                style={{ height: `${(b.h2 / 180) * 100}%` }}
-                title={`${b.day}: ${b.h2} قصة وتحديث`}
-              />
-            </div>
-            <span className="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant font-bold mt-2">
-              {b.day}
+        <div className="flex items-center gap-4 text-label-sm">
+          <div className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-emerald-600 dark:bg-emerald-500" />
+            <span className="text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              تم النشر
             </span>
           </div>
-        ))}
+          <div className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-amber-500" />
+            <span className="text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              مجدول / نشط
+            </span>
+          </div>
+        </div>
       </div>
 
-      {/* Footer note */}
-      <div className="flex flex-col sm:flex-row items-center justify-between p-3 bg-light-surface-container dark:bg-dark-surface-container rounded-xl gap-2 border border-light-outline-variant/20 dark:border-dark-outline-variant/20">
-        <div className="flex items-center gap-2 text-light-on-surface-variant dark:text-dark-on-surface-variant text-body-sm">
-          <HiOutlineLightBulb className="text-amber-500 text-[20px] shrink-0" />
-          <span>
-            تسجل المنصات أعلى تفاعل أسبوعي يومي <strong>الاثنين والأربعاء</strong> في تمام الساعة العاشرة صباحاً و الخامسة مساءً.
-          </span>
+      {/* Chart Area */}
+      {totalActivity === 0 ? (
+        <div className="h-56 flex items-center justify-center rounded-xl border border-dashed border-light-outline-variant/50 dark:border-dark-outline-variant/40 text-body-sm text-light-outline dark:text-dark-outline">
+          لا يوجد نشاط نشر مسجّل بعد لعرضه في الرسم البياني.
         </div>
-        <span className="text-label-sm text-blue-600 dark:text-blue-400 font-bold shrink-0">دقة الإرسال ٩٩.٩٪</span>
+      ) : (
+        <div className="w-full h-56 flex items-end justify-between gap-2 sm:gap-4 px-2 pt-4">
+          {data.map((item) => {
+            const pubHeight = item.published > 0 ? Math.max((item.published / maxVal) * 100, 8) : 0;
+            const schHeight = item.scheduled > 0 ? Math.max((item.scheduled / maxVal) * 100, 8) : 0;
+
+            return (
+              <div key={item.label} className="flex-1 flex flex-col items-center justify-end gap-2 h-full">
+                <div className="w-full flex items-end justify-center gap-1.5 h-full">
+                  <div
+                    className="w-3.5 sm:w-5 rounded-t-md bg-emerald-600 dark:bg-emerald-500 transition-all"
+                    style={{ height: `${pubHeight}%` }}
+                    title={`${item.label} — تم النشر: ${item.published}`}
+                  />
+                  {item.scheduled > 0 && (
+                    <div
+                      className="w-3.5 sm:w-5 rounded-t-md bg-amber-500 transition-all"
+                      style={{ height: `${schHeight}%` }}
+                      title={`${item.label} — مجدول: ${item.scheduled}`}
+                    />
+                  )}
+                </div>
+                <div className="flex flex-col items-center">
+                  <span className="text-[11px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    {item.label}
+                  </span>
+                  <span className="text-[10px] text-light-outline dark:text-dark-outline tabular-nums">
+                    {item.total}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Real Footer Summary */}
+      <div className="pt-3 border-t border-light-outline-variant/40 dark:border-dark-outline-variant/30 flex items-center justify-between text-label-md text-light-outline dark:text-dark-outline">
+        <span>
+          {busiestDay
+            ? `أكثر الأيام نشاطاً: ${busiestDay.label} (${busiestDay.total} منشور)`
+            : 'سيظهر ملخص النشاط تلقائياً عند إضافة منشورات'}
+        </span>
+        <span className="font-semibold text-light-on-surface dark:text-dark-on-surface tabular-nums">
+          الإجمالي: {totalActivity}
+        </span>
       </div>
     </div>
   );

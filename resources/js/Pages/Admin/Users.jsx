@@ -4,7 +4,6 @@ import AppLayout from '../../Layouts/AppLayout';
 import {
   HiOutlineUsers,
   HiOutlineUserPlus,
-  HiOutlineShieldCheck,
   HiOutlinePencilSquare,
   HiOutlineTrash,
   HiOutlineMagnifyingGlass,
@@ -105,209 +104,224 @@ export default function Users({ users = [], overview = {} }) {
       u.email.toLowerCase().includes(search.toLowerCase())
   );
 
+  const statsCards = [
+    {
+      id: 'total',
+      label: 'إجمالي المستخدمين',
+      value: overview.total_users ?? users.length,
+      icon: HiOutlineUsers,
+      iconBg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+      valueColor: 'text-light-on-surface dark:text-dark-on-surface',
+    },
+    {
+      id: 'active',
+      label: 'الحسابات النشطة',
+      value: overview.active_users ?? 0,
+      icon: HiOutlineCheckCircle,
+      iconBg: 'bg-teal-500/10 text-teal-600 dark:text-teal-400',
+      valueColor: 'text-emerald-600 dark:text-emerald-400',
+    },
+    {
+      id: 'posts',
+      label: 'إجمالي المنشورات',
+      value: overview.total_posts ?? 0,
+      icon: HiOutlinePaperAirplane,
+      iconBg: 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
+      valueColor: 'text-light-on-surface dark:text-dark-on-surface',
+    },
+    {
+      id: 'channels',
+      label: 'القنوات المتصلة',
+      value: overview.connected_channels ?? 0,
+      icon: HiOutlineShare,
+      iconBg: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
+      valueColor: 'text-amber-600 dark:text-amber-400',
+    },
+  ];
+
   return (
     <>
-      <Head title="الإدارة المركزية للمستخدمين" />
+      <Head title="إدارة المستخدمين" />
       <AppLayout>
-        <div className="flex flex-col w-full space-y-space-xl">
-          {/* Admin Hero Header */}
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-l from-slate-900 via-blue-950 to-indigo-950 text-white p-space-xl shadow-xl border border-blue-500/20">
-            <div className="absolute -left-20 -top-20 w-72 h-72 rounded-full bg-blue-500/20 blur-3xl pointer-events-none" />
-            <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-space-lg">
-              <div className="space-y-1.5">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-bold border border-blue-400/20">
-                  <HiOutlineShieldCheck className="text-[16px]" />
-                  لوحة التحكم المركزية للمدير
-                </span>
-                <h1 className="text-headline-lg font-black">إدارة حسابات المستخدمين والنظام</h1>
-                <p className="text-body-sm text-slate-300 max-w-2xl">
-                  إضافة حسابات المستخدمين، التحكم بالصلاحيات، مراقبة نشاط المنشورات والقنوات المربوطة لكل مستخدم عبر نفس الـ Workflow الموحد.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={openCreateModal}
-                className="flex items-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-body-sm shadow-lg shadow-blue-600/30 transition-all shrink-0 self-start md:self-center"
-              >
-                <HiOutlineUserPlus className="text-[20px]" />
-                <span>إضافة مستخدم جديد</span>
-              </button>
+        <div className="flex flex-col w-full gap-6">
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 className="text-headline-md font-bold text-light-on-surface dark:text-dark-on-surface">
+                إدارة المستخدمين
+              </h1>
+              <p className="text-body-sm text-light-outline dark:text-dark-outline mt-0.5">
+                إدارة الحسابات والصلاحيات ومتابعة نشاط المنشورات والقنوات
+              </p>
             </div>
+
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-body-sm font-semibold transition-colors shrink-0"
+            >
+              <HiOutlineUserPlus className="text-[18px]" />
+              <span>مستخدم جديد</span>
+            </button>
           </div>
 
-          {/* System Overview Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
-            <div className="p-space-lg rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant/30 dark:border-dark-outline-variant/30 shadow-sm flex items-center justify-between">
-              <div>
-                <span className="text-xs font-semibold text-light-outline dark:text-dark-outline block">
-                  إجمالي المستخدمين
-                </span>
-                <span className="text-3xl font-black mt-1 block">{overview.total_users ?? users.length}</span>
-              </div>
-              <div className="w-12 h-12 rounded-2xl bg-blue-500/10 text-blue-500 flex items-center justify-center">
-                <HiOutlineUsers className="text-[24px]" />
-              </div>
-            </div>
-
-            <div className="p-space-lg rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant/30 dark:border-dark-outline-variant/30 shadow-sm flex items-center justify-between">
-              <div>
-                <span className="text-xs font-semibold text-light-outline dark:text-dark-outline block">
-                  الحسابات النشطة
-                </span>
-                <span className="text-3xl font-black text-emerald-500 mt-1 block">
-                  {overview.active_users ?? 0}
-                </span>
-              </div>
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
-                <HiOutlineCheckCircle className="text-[24px]" />
-              </div>
-            </div>
-
-            <div className="p-space-lg rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant/30 dark:border-dark-outline-variant/30 shadow-sm flex items-center justify-between">
-              <div>
-                <span className="text-xs font-semibold text-light-outline dark:text-dark-outline block">
-                  إجمالي المنشورات بالنظام
-                </span>
-                <span className="text-3xl font-black text-indigo-500 mt-1 block">
-                  {overview.total_posts ?? 0}
-                </span>
-              </div>
-              <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
-                <HiOutlinePaperAirplane className="text-[24px]" />
-              </div>
-            </div>
-
-            <div className="p-space-lg rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant/30 dark:border-dark-outline-variant/30 shadow-sm flex items-center justify-between">
-              <div>
-                <span className="text-xs font-semibold text-light-outline dark:text-dark-outline block">
-                  القنوات المتصلة
-                </span>
-                <span className="text-3xl font-black text-amber-500 mt-1 block">
-                  {overview.connected_channels ?? 0}
-                </span>
-              </div>
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
-                <HiOutlineShare className="text-[24px]" />
-              </div>
-            </div>
+          {/* Overview Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            {statsCards.map((card) => {
+              const Icon = card.icon;
+              return (
+                <div
+                  key={card.id}
+                  className="p-4 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant/50 flex items-center justify-between gap-3"
+                >
+                  <div className="flex flex-col gap-1 min-w-0">
+                    <span className="text-label-md text-light-outline dark:text-dark-outline truncate">
+                      {card.label}
+                    </span>
+                    <span className={`text-headline-md font-bold tabular-nums ${card.valueColor}`}>
+                      {card.value}
+                    </span>
+                  </div>
+                  <div
+                    className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${card.iconBg}`}
+                  >
+                    <Icon className="text-[22px]" />
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
           {/* Users Table Card */}
-          <div className="bg-light-surface-container-low dark:bg-dark-surface-container-low rounded-2xl p-space-lg shadow-md border border-light-outline-variant/30 dark:border-dark-outline-variant/30 space-y-space-md">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="w-full rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant/50 overflow-hidden">
+            <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-light-outline-variant/50 dark:border-dark-outline-variant/40">
               <div>
-                <h2 className="text-headline-sm font-bold">قائمة المستخدمين</h2>
-                <p className="text-xs text-light-outline dark:text-dark-outline mt-0.5">
-                  كل مستخدم يمتلك لوحة تحكمه المستقلة ومنشوراته وقنواته الخاصة
+                <h2 className="text-headline-sm font-bold text-light-on-surface dark:text-dark-on-surface">
+                  قائمة المستخدمين
+                </h2>
+                <p className="text-body-sm text-light-outline dark:text-dark-outline mt-0.5">
+                  كل حساب يمتلك بياناته ومنشوراته وقنواته الخاصة
                 </p>
               </div>
+
               <div className="relative w-full sm:w-72">
-                <HiOutlineMagnifyingGlass className="absolute right-3 top-1/2 -translate-y-1/2 text-light-outline text-[18px]" />
+                <HiOutlineMagnifyingGlass className="absolute right-3 top-1/2 -translate-y-1/2 text-light-outline dark:text-dark-outline text-[16px]" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="بحث بالاسم أو البريد..."
-                  className="w-full pr-9 pl-3 py-2 rounded-xl bg-light-surface-container dark:bg-dark-surface-container text-body-sm border border-light-outline-variant/30 dark:border-dark-outline-variant/30 focus:border-blue-500 focus:outline-none"
+                  className="w-full pr-9 pl-3 py-1.5 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container text-body-sm placeholder:text-light-outline dark:placeholder:text-dark-outline border border-light-outline-variant/50 dark:border-dark-outline-variant/50 focus:border-emerald-500 focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-light-outline-variant/20 dark:border-dark-outline-variant/20">
+            <div className="overflow-x-auto">
               <table className="w-full text-right border-collapse min-w-[700px]">
                 <thead>
-                  <tr className="bg-light-surface-container dark:bg-dark-surface-container text-light-outline dark:text-dark-outline text-xs border-b border-light-outline-variant/20 dark:border-dark-outline-variant/20">
-                    <th className="py-3 px-4 font-bold">المستخدم</th>
-                    <th className="py-3 px-4 font-bold">الدور</th>
-                    <th className="py-3 px-4 font-bold">المنشورات</th>
-                    <th className="py-3 px-4 font-bold">القنوات</th>
-                    <th className="py-3 px-4 font-bold">الحالة</th>
-                    <th className="py-3 px-4 text-left font-bold">الإجراءات</th>
+                  <tr className="bg-light-surface-container-low/70 dark:bg-dark-surface-container/60 text-light-outline dark:text-dark-outline text-label-md border-b border-light-outline-variant/50 dark:border-dark-outline-variant/40">
+                    <th className="py-3 px-4 font-semibold">المستخدم</th>
+                    <th className="py-3 px-4 font-semibold">الدور</th>
+                    <th className="py-3 px-4 font-semibold">المنشورات</th>
+                    <th className="py-3 px-4 font-semibold">القنوات</th>
+                    <th className="py-3 px-4 font-semibold">الحالة</th>
+                    <th className="py-3 px-4 text-left font-semibold">الإجراءات</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-light-outline-variant/20 dark:divide-dark-outline-variant/20">
-                  {filteredUsers.map((user) => (
-                    <tr
-                      key={user.id}
-                      className="hover:bg-light-surface-container/50 dark:hover:bg-dark-surface-container/50 transition-colors"
-                    >
-                      <td className="py-3.5 px-4">
-                        <div className="flex flex-col">
-                          <span className="font-bold text-body-sm">{user.name}</span>
-                          <span className="text-xs text-light-outline dark:text-dark-outline font-mono">
-                            {user.email}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${
-                            user.role === 'admin'
-                              ? 'bg-indigo-500/10 text-indigo-500 border border-indigo-500/20'
-                              : 'bg-slate-500/10 text-slate-500 dark:text-slate-300 border border-slate-500/20'
-                          }`}
-                        >
-                          {user.role === 'admin' ? 'مدير النظام' : 'مستخدم'}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 font-bold text-body-sm">{user.posts_count ?? 0}</td>
-                      <td className="py-3.5 px-4 font-bold text-body-sm">
-                        {user.social_accounts_count ?? 0}
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${
-                            user.is_active
-                              ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
-                              : 'bg-red-500/10 text-red-500 border border-red-500/20'
-                          }`}
-                        >
-                          {user.is_active ? 'نشط' : 'موقوف'}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 text-left">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => openEditModal(user)}
-                            title="تعديل"
-                            className="p-2 rounded-xl bg-light-surface-container dark:bg-dark-surface-container hover:text-blue-500 transition-colors"
-                          >
-                            <HiOutlinePencilSquare className="text-[16px]" />
-                          </button>
-                          {user.id !== currentUserId && (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => handleToggleActive(user)}
-                                title={user.is_active ? 'إيقاف الحساب' : 'تفعيل الحساب'}
-                                className={`p-2 rounded-xl transition-colors ${
-                                  user.is_active
-                                    ? 'bg-amber-500/10 text-amber-500 hover:bg-amber-500/20'
-                                    : 'bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20'
-                                }`}
-                              >
-                                {user.is_active ? (
-                                  <HiOutlineNoSymbol className="text-[16px]" />
-                                ) : (
-                                  <HiOutlineCheckCircle className="text-[16px]" />
-                                )}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDelete(user)}
-                                title="حذف الحساب"
-                                className="p-2 rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500/20 transition-colors"
-                              >
-                                <HiOutlineTrash className="text-[16px]" />
-                              </button>
-                            </>
-                          )}
-                        </div>
+                <tbody className="divide-y divide-light-outline-variant/40 dark:divide-dark-outline-variant/30">
+                  {filteredUsers.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="py-12 text-center text-body-sm text-light-outline dark:text-dark-outline">
+                        لا توجد نتائج مطابقة للبحث.
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    filteredUsers.map((user) => (
+                      <tr
+                        key={user.id}
+                        className="hover:bg-light-surface-container-low/60 dark:hover:bg-dark-surface-container/40 transition-colors"
+                      >
+                        <td className="py-3.5 px-4">
+                          <div className="flex flex-col">
+                            <span className="font-semibold text-body-sm text-light-on-surface dark:text-dark-on-surface">
+                              {user.name}
+                            </span>
+                            <span className="text-label-md text-light-outline dark:text-dark-outline font-mono">
+                              {user.email}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <span
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-label-sm font-semibold ${
+                              user.role === 'admin'
+                                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                                : 'bg-light-surface-container dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                            }`}
+                          >
+                            {user.role === 'admin' ? 'مدير النظام' : 'مستخدم'}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 font-semibold text-body-sm tabular-nums">
+                          {user.posts_count ?? 0}
+                        </td>
+                        <td className="py-3.5 px-4 font-semibold text-body-sm tabular-nums">
+                          {user.social_accounts_count ?? 0}
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <span
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-label-sm font-semibold ${
+                              user.is_active
+                                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                                : 'bg-red-500/10 text-red-700 dark:text-red-400'
+                            }`}
+                          >
+                            {user.is_active ? 'نشط' : 'موقوف'}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 text-left">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(user)}
+                              title="تعديل"
+                              className="p-1.5 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:bg-sky-500/20 transition-colors"
+                            >
+                              <HiOutlinePencilSquare className="text-[16px]" />
+                            </button>
+                            {user.id !== currentUserId && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleActive(user)}
+                                  title={user.is_active ? 'إيقاف الحساب' : 'تفعيل الحساب'}
+                                  className={`p-1.5 rounded-lg transition-colors ${
+                                    user.is_active
+                                      ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20'
+                                      : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20'
+                                  }`}
+                                >
+                                  {user.is_active ? (
+                                    <HiOutlineNoSymbol className="text-[16px]" />
+                                  ) : (
+                                    <HiOutlineCheckCircle className="text-[16px]" />
+                                  )}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDelete(user)}
+                                  title="حذف الحساب"
+                                  className="p-1.5 rounded-lg bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-500/20 transition-colors"
+                                >
+                                  <HiOutlineTrash className="text-[16px]" />
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
@@ -317,49 +331,46 @@ export default function Users({ users = [], overview = {} }) {
         {/* Create / Edit User Modal */}
         {isModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
-            <div
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm"
-              onClick={() => setIsModalOpen(false)}
-            />
-            <div className="relative w-full max-w-md rounded-3xl bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest shadow-2xl border border-light-outline-variant/30 dark:border-dark-outline-variant/30 z-10 overflow-hidden">
-              <div className="flex items-center justify-between p-space-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant/20 dark:border-dark-outline-variant/20">
-                <h3 className="text-headline-sm font-bold">
+            <div className="fixed inset-0 bg-black/50" onClick={() => setIsModalOpen(false)} />
+            <div className="relative w-full max-w-md rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant/50 z-10 overflow-hidden">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-light-outline-variant/50 dark:border-dark-outline-variant/40">
+                <h3 className="text-headline-sm font-bold text-light-on-surface dark:text-dark-on-surface">
                   {editingUser ? 'تعديل حساب مستخدم' : 'إضافة مستخدم جديد'}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
+                  className="p-1.5 rounded-lg text-light-outline dark:text-dark-outline hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
                 >
-                  <HiXMark className="text-[20px]" />
+                  <HiXMark className="text-[19px]" />
                 </button>
               </div>
 
-              <form onSubmit={handleSubmit} className="p-space-lg space-y-4">
+              <form onSubmit={handleSubmit} className="p-5 space-y-4">
                 <div className="space-y-1">
-                  <label className="text-body-sm font-bold block">الاسم الكامل</label>
+                  <label className="text-body-sm font-semibold block">الاسم الكامل</label>
                   <input
                     type="text"
                     required
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-light-surface-container dark:bg-dark-surface-container text-body-sm border border-light-outline-variant/30 dark:border-dark-outline-variant/30 focus:border-blue-500 focus:outline-none"
+                    className="w-full px-3.5 py-2 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container text-body-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/50 focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-body-sm font-bold block">البريد الإلكتروني</label>
+                  <label className="text-body-sm font-semibold block">البريد الإلكتروني</label>
                   <input
                     type="email"
                     required
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-light-surface-container dark:bg-dark-surface-container text-body-sm border border-light-outline-variant/30 dark:border-dark-outline-variant/30 focus:border-blue-500 focus:outline-none"
+                    className="w-full px-3.5 py-2 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container text-body-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/50 focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-body-sm font-bold block">
+                  <label className="text-body-sm font-semibold block">
                     {editingUser ? 'كلمة المرور (اتركها فارغة للإبقاء على الحالية)' : 'كلمة المرور'}
                   </label>
                   <input
@@ -368,17 +379,17 @@ export default function Users({ users = [], overview = {} }) {
                     minLength={6}
                     value={form.password}
                     onChange={(e) => setForm({ ...form, password: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-light-surface-container dark:bg-dark-surface-container text-body-sm border border-light-outline-variant/30 dark:border-dark-outline-variant/30 focus:border-blue-500 focus:outline-none"
+                    className="w-full px-3.5 py-2 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container text-body-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/50 focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-body-sm font-bold block">الصلاحية</label>
+                    <label className="text-body-sm font-semibold block">الصلاحية</label>
                     <select
                       value={form.role}
                       onChange={(e) => setForm({ ...form, role: e.target.value })}
-                      className="w-full px-3 py-2.5 rounded-xl bg-light-surface-container dark:bg-dark-surface-container text-body-sm border border-light-outline-variant/30 dark:border-dark-outline-variant/30"
+                      className="w-full px-3 py-2 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container text-body-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/50 focus:border-emerald-500 focus:outline-none cursor-pointer"
                     >
                       <option value="user">مستخدم عادي</option>
                       <option value="admin">مدير النظام</option>
@@ -386,11 +397,11 @@ export default function Users({ users = [], overview = {} }) {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-body-sm font-bold block">حالة الحساب</label>
+                    <label className="text-body-sm font-semibold block">حالة الحساب</label>
                     <select
                       value={form.is_active ? '1' : '0'}
                       onChange={(e) => setForm({ ...form, is_active: e.target.value === '1' })}
-                      className="w-full px-3 py-2.5 rounded-xl bg-light-surface-container dark:bg-dark-surface-container text-body-sm border border-light-outline-variant/30 dark:border-dark-outline-variant/30"
+                      className="w-full px-3 py-2 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container text-body-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/50 focus:border-emerald-500 focus:outline-none cursor-pointer"
                     >
                       <option value="1">نشط</option>
                       <option value="0">موقوف</option>
@@ -398,20 +409,20 @@ export default function Users({ users = [], overview = {} }) {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-3 border-t border-light-outline-variant/20 dark:border-dark-outline-variant/20">
+                <div className="flex items-center justify-end gap-2 pt-3 border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    className="px-4 py-2 rounded-xl bg-light-surface-container dark:bg-dark-surface-container text-body-sm font-bold"
+                    className="px-4 py-2 rounded-xl text-body-sm font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
                   >
                     إلغاء
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-body-sm font-bold shadow-md disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-body-sm font-semibold transition-colors disabled:opacity-50"
                   >
-                    <HiOutlineCheck className="text-[18px]" />
+                    <HiOutlineCheck className="text-[17px]" />
                     <span>{submitting ? 'جاري الحفظ...' : 'حفظ الحساب'}</span>
                   </button>
                 </div>

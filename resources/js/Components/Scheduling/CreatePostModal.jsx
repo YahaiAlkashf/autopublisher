@@ -1,18 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import {
   HiXMark,
-  HiOutlineSparkles,
   HiOutlinePhoto,
-  HiOutlineCalendar,
-  HiOutlineClock,
-  HiOutlineArrowPath,
-  HiPlusCircle,
   HiOutlineCheck,
   HiOutlineTag,
   HiOutlineLink,
 } from 'react-icons/hi2';
 import { FaFacebook, FaInstagram, FaTelegram, FaWhatsapp, FaYoutube } from 'react-icons/fa6';
-import { platformsData, frequencyOptions } from '../../data/schedulingData';
+import { platformsData } from '../../data/schedulingData';
 
 const platformIconMap = {
   facebook: FaFacebook,
@@ -116,18 +111,6 @@ export default function CreatePostModal({
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  const handleApplyTemplate = (type) => {
-    if (type === 'promo') {
-      setContent(
-        '🔥 عرض استثنائي وتخفيضات نهاية الأسبوع!\n\nاحصل على خصم 25% على كافة باقاتنا الرقمية لفترة محدودة.\nاستخدم الكود: PROMO25 عند الاشتراك.\n\n🔗 رابط العرض: https://example.com/offer\n#عروض #تسويق #خصومات'
-      );
-    } else if (type === 'tips') {
-      setContent(
-        '💡 5 نصائح ذهبية لزيادة وصول وتفاعل منشوراتك:\n\n1. انشر في ساعات الذروة اليومية.\n2. استخدم صوراً عالية الجودة وتصميمات مميزة.\n3. اطرح سؤالاً تفاعلياً يحفز التعليقات.\n\nما هي أكثر منصة تحقق لك نتائج؟ شاركنا رأيك 👇\n#صناعة_المحتوى #تسويق_رقمي'
-      );
-    }
-  };
-
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!content.trim()) {
@@ -161,126 +144,78 @@ export default function CreatePostModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
-        onClick={onClose}
-      />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+      <div className="fixed inset-0 bg-black/50" onClick={onClose} />
 
-      {/* Modal Dialog */}
-      <div className="relative w-full max-w-3xl rounded-3xl bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest shadow-2xl border border-light-outline-variant/30 dark:border-dark-outline-variant/30 z-10 overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="relative w-full max-w-2xl rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant/50 z-10 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="flex items-center justify-between p-space-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant/20 dark:border-dark-outline-variant/20">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20">
-              <HiPlusCircle className="text-[22px]" />
-            </div>
-            <div>
-              <h2 className="text-headline-sm font-bold text-light-on-surface dark:text-dark-on-surface">
-                {editingPost ? 'تعديل المنشور المجدول' : 'إضافة وجدولة منشور جديد'}
-              </h2>
-              <p className="text-body-sm text-light-outline dark:text-dark-outline">
-                {editingPost
-                  ? 'تعديل النص، المنصات، أو مواعيد الإطلاق التلقائي'
-                  : 'صياغة المحتوى واختيار المنصات وجدولة النشر الآلي'}
-              </p>
-            </div>
+        <div className="flex items-center justify-between px-6 py-4 border-b border-light-outline-variant/50 dark:border-dark-outline-variant/40">
+          <div>
+            <h2 className="text-headline-sm font-bold text-light-on-surface dark:text-dark-on-surface">
+              {editingPost ? 'تعديل المنشور' : 'منشور جديد'}
+            </h2>
+            <p className="text-label-md text-light-outline dark:text-dark-outline mt-0.5">
+              أضف المحتوى واختر المنصات وموعد النشر
+            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-xl hover:bg-light-surface-container dark:hover:bg-dark-surface-container flex items-center justify-center text-light-outline dark:text-dark-outline hover:text-light-on-surface transition-colors"
+            className="p-1.5 rounded-lg text-light-outline dark:text-dark-outline hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
           >
-            <HiXMark className="text-[22px]" />
+            <HiXMark className="text-[20px]" />
           </button>
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-space-lg overflow-y-auto space-y-space-lg flex-1">
-          {/* Quick templates */}
-          <div className="flex items-center gap-2 flex-wrap text-label-sm">
-            <span className="text-light-outline dark:text-dark-outline font-medium">قوالب جاهزة:</span>
-            <button
-              type="button"
-              onClick={() => handleApplyTemplate('promo')}
-              className="px-3 py-1 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20 font-bold transition-colors"
-            >
-              قالب عرض ترويجي
-            </button>
-            <button
-              type="button"
-              onClick={() => handleApplyTemplate('tips')}
-              className="px-3 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 font-bold transition-colors"
-            >
-              قالب نصائح تفاعلية
-            </button>
-          </div>
-
-          {/* Post Content */}
+        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-5 flex-1">
+          {/* Content */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-body-sm font-bold text-light-on-surface dark:text-dark-on-surface flex items-center gap-1.5">
-                <span>نص ومحتوى المنشور</span>
-                <span className="text-red-500">*</span>
+              <label className="text-body-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
+                نص المنشور <span className="text-red-500">*</span>
               </label>
-              <span className="text-[11px] text-light-outline dark:text-dark-outline">
+              <span className="text-[11px] text-light-outline dark:text-dark-outline tabular-nums">
                 {content.length} حرف
               </span>
             </div>
-            <div className="rounded-2xl border border-light-outline-variant/30 dark:border-dark-outline-variant/30 overflow-hidden bg-light-surface-container dark:bg-dark-surface-container">
-              {/* Quick AI & toolbar */}
-              <div className="flex items-center justify-between px-3 py-2 bg-light-surface-container-high dark:bg-dark-surface-container-high border-b border-light-outline-variant/20 dark:border-dark-outline-variant/20 flex-wrap gap-2">
-                <div className="flex items-center gap-1 text-label-sm">
-                  <button
-                    type="button"
-                    onClick={() => setContent((prev) => prev + '\n#تسويق_رقمي #نمو #محتوى')}
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-blue-600 dark:text-blue-400 font-bold transition-colors"
-                  >
-                    <HiOutlineTag className="text-[14px]" />
-                    <span>إضافة هاشتاقات</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setContent((prev) => prev + ' https://')}
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-outline dark:text-dark-outline hover:text-light-on-surface transition-colors"
-                  >
-                    <HiOutlineLink className="text-[14px]" />
-                    <span>إدراج رابط</span>
-                  </button>
-                </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!content) return;
-                    setContent((prev) => `✨ ${prev.trim()}\n\n💬 شاركنا رأيك في التعليقات!`);
-                  }}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-600/10 text-blue-600 dark:text-blue-400 font-bold text-label-sm hover:bg-blue-600/20 transition-colors"
-                >
-                  <HiOutlineSparkles className="text-[15px]" />
-                  <span>تحسين الصياغة الذكية</span>
-                </button>
-              </div>
-
+            <div className="rounded-xl border border-light-outline-variant/60 dark:border-dark-outline-variant/50 bg-light-surface-container-low/50 dark:bg-dark-surface-container overflow-hidden focus-within:border-emerald-500">
               <textarea
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 rows={5}
                 required
-                placeholder="اكتب المحتوى التسويقي أو المنشور هنا... يمكنك إضافة الروابط والهاشتاقات المناسبة..."
-                className="w-full bg-transparent px-4 py-3 placeholder:text-light-outline dark:placeholder:text-dark-outline text-body-sm focus:outline-none resize-y min-h-[130px] leading-relaxed"
+                placeholder="اكتب نص المنشور هنا..."
+                className="w-full bg-transparent px-4 py-3 placeholder:text-light-outline dark:placeholder:text-dark-outline text-body-sm focus:outline-none resize-y min-h-[120px] leading-relaxed"
               />
+              <div className="flex items-center gap-2 px-3 py-2 border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40 bg-light-surface-container-low dark:bg-dark-surface-container-low/60">
+                <button
+                  type="button"
+                  onClick={() => setContent((prev) => prev + ' #')}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
+                >
+                  <HiOutlineTag className="text-[14px]" />
+                  <span>هاشتاق</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setContent((prev) => prev + ' https://')}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
+                >
+                  <HiOutlineLink className="text-[14px]" />
+                  <span>رابط</span>
+                </button>
+              </div>
             </div>
           </div>
 
           {/* Media Attachment */}
           <div className="space-y-1.5">
-            <label className="text-body-sm font-bold text-light-on-surface dark:text-dark-on-surface flex items-center gap-1.5">
-              <HiOutlinePhoto className="text-[18px] text-blue-500" />
-              <span>الوسائط والمرفقات (اختياري)</span>
+            <label className="text-body-sm font-semibold text-light-on-surface dark:text-dark-on-surface block">
+              صورة أو فيديو (اختياري)
             </label>
-            <div className="p-4 rounded-2xl border-2 border-dashed border-light-outline-variant/40 dark:border-dark-outline-variant/40 bg-light-surface-container/40 dark:bg-dark-surface-container/40 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="p-3.5 rounded-xl border border-dashed border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/40 dark:bg-dark-surface-container/40 flex flex-col sm:flex-row items-center justify-between gap-3">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -289,9 +224,9 @@ export default function CreatePostModal({
                 className="hidden"
               />
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 {mediaPreview ? (
-                  <div className="w-14 h-14 rounded-xl overflow-hidden bg-slate-900 border border-light-outline-variant/30 flex items-center justify-center shrink-0">
+                  <div className="w-12 h-12 rounded-lg overflow-hidden bg-black/20 border border-light-outline-variant/40 shrink-0">
                     {mediaFile?.type?.startsWith('video/') || editingPost?.media_type === 'video' ? (
                       <video src={mediaPreview} className="w-full h-full object-cover" />
                     ) : (
@@ -299,57 +234,57 @@ export default function CreatePostModal({
                     )}
                   </div>
                 ) : (
-                  <div className="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                    <HiOutlinePhoto className="text-[24px]" />
+                  <div className="w-10 h-10 rounded-lg bg-light-surface-container dark:bg-dark-surface-container text-light-outline dark:text-dark-outline flex items-center justify-center shrink-0">
+                    <HiOutlinePhoto className="text-[20px]" />
                   </div>
                 )}
-                <div>
-                  <p className="text-body-sm font-bold text-light-on-surface dark:text-dark-on-surface">
-                    {mediaFile ? mediaFile.name : editingPost?.media_path ? 'مرفق محفوظ مسبقاً' : 'اختر صورة أو فيديو للمنشور'}
+                <div className="min-w-0">
+                  <p className="text-body-sm font-medium text-light-on-surface dark:text-dark-on-surface truncate">
+                    {mediaFile ? mediaFile.name : editingPost?.media_path ? 'مرفق محفوظ' : 'اختر ملفاً من جهازك'}
                   </p>
                   <span className="text-[11px] text-light-outline dark:text-dark-outline">
-                    JPG, PNG, WebP, MP4 بحد أقصى 50 ميجابايت
+                    JPG, PNG, WebP, MP4 — حد أقصى 200MB
                   </span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-3.5 py-1.5 rounded-xl bg-light-surface-container dark:bg-dark-surface-container hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-body-sm font-bold transition-colors border border-light-outline-variant/30"
+                  className="px-3 py-1.5 rounded-lg bg-light-surface-container dark:bg-dark-surface-container hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-label-md font-semibold transition-colors"
                 >
-                  {mediaPreview ? 'تغيير الملف' : 'اختيار ملف'}
+                  {mediaPreview ? 'تغيير' : 'اختيار ملف'}
                 </button>
                 {mediaPreview && (
                   <button
                     type="button"
                     onClick={handleRemoveMedia}
-                    className="px-2.5 py-1.5 rounded-xl text-red-500 hover:bg-red-500/10 text-label-sm font-bold"
+                    className="px-2.5 py-1.5 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-500/10 text-label-md font-semibold"
                   >
-                    حذف المرفق
+                    حذف
                   </button>
                 )}
               </div>
             </div>
           </div>
 
-          {/* Target Platforms */}
+          {/* Platforms */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-body-sm font-bold text-light-on-surface dark:text-dark-on-surface">
-                المنصات المستهدفة للنشر
+              <label className="text-body-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
+                المنصات
               </label>
               <button
                 type="button"
                 onClick={selectAllPlatforms}
-                className="text-label-sm text-blue-600 dark:text-blue-400 font-bold hover:underline"
+                className="text-label-md text-emerald-600 dark:text-emerald-400 font-semibold hover:underline"
               >
-                {selectedPlatforms.length === platformsData.length ? 'إلغاء تحديد الكل' : 'تحديد كل المنصات'}
+                {selectedPlatforms.length === platformsData.length ? 'إلغاء الكل' : 'تحديد الكل'}
               </button>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <div className="flex flex-wrap gap-2">
               {platformsData.map((platform) => {
                 const Icon = platformIconMap[platform.id] || FaFacebook;
                 const isSelected = selectedPlatforms.includes(platform.id);
@@ -358,99 +293,88 @@ export default function CreatePostModal({
                     key={platform.id}
                     type="button"
                     onClick={() => togglePlatform(platform.id)}
-                    className={`flex items-center gap-2.5 p-3 rounded-2xl border transition-all text-right ${
+                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-body-sm font-medium transition-colors ${
                       isSelected
-                        ? 'bg-blue-600/10 border-blue-500 dark:border-blue-400 text-light-on-surface dark:text-dark-on-surface shadow-sm'
-                        : 'bg-light-surface-container dark:bg-dark-surface-container border-transparent opacity-60 hover:opacity-100'
+                        ? 'bg-emerald-500/10 border-emerald-600 dark:border-emerald-500 text-light-on-surface dark:text-dark-on-surface'
+                        : 'bg-light-surface-container-low dark:bg-dark-surface-container border-light-outline-variant/50 dark:border-dark-outline-variant/40 text-light-outline dark:text-dark-outline hover:text-light-on-surface'
                     }`}
                   >
-                    <Icon className="text-[20px] shrink-0" style={{ color: platform.color }} />
-                    <div className="flex flex-col min-w-0">
-                      <span className="text-body-sm font-bold truncate">{platform.name}</span>
-                      <span className="text-[10px] text-light-outline dark:text-dark-outline truncate">
-                        {isSelected ? 'محدد للنشر' : 'غير محدد'}
-                      </span>
-                    </div>
+                    <Icon className="text-[16px]" style={{ color: platform.color }} />
+                    <span>{platform.name}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Scheduling Mode & Time */}
-          <div className="space-y-3 pt-2 border-t border-light-outline-variant/20 dark:border-dark-outline-variant/20">
-            <label className="text-body-sm font-bold text-light-on-surface dark:text-dark-on-surface flex items-center gap-2">
-              <HiOutlineCalendar className="text-[18px] text-blue-500" />
-              <span>نمط وتوقيت الجدولة</span>
+          {/* Scheduling Mode */}
+          <div className="space-y-3 pt-2 border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+            <label className="text-body-sm font-semibold text-light-on-surface dark:text-dark-on-surface block">
+              توقيت النشر
             </label>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-3 gap-2">
               {[
-                { id: 'now', title: 'نشر فوري الآن', desc: 'إطلاق مباشر لكافة المنصات' },
-                { id: 'once', title: 'جدولة لمرة واحدة', desc: 'تحديد يوم وتوقيت محدد' },
-                { id: 'recurring', title: 'نشر دوري متكرر', desc: 'إعادة بث دورية أوتوماتيكية' },
+                { id: 'now', title: 'نشر الآن' },
+                { id: 'once', title: 'جدولة لمرة' },
+                { id: 'recurring', title: 'دوري متكرر' },
               ].map((m) => (
                 <button
                   key={m.id}
                   type="button"
                   onClick={() => setScheduleType(m.id)}
-                  className={`flex flex-col p-3 rounded-2xl border text-right transition-all ${
+                  className={`py-2 px-3 rounded-xl border text-body-sm font-semibold transition-colors ${
                     scheduleType === m.id
-                      ? 'bg-blue-600/10 border-blue-500 dark:border-blue-400 shadow-sm'
-                      : 'bg-light-surface-container dark:bg-dark-surface-container border-transparent hover:bg-light-surface-container-high'
+                      ? 'bg-emerald-500/10 border-emerald-600 dark:border-emerald-500 text-emerald-700 dark:text-emerald-400'
+                      : 'bg-light-surface-container-low dark:bg-dark-surface-container border-light-outline-variant/50 dark:border-dark-outline-variant/40 text-light-on-surface-variant dark:text-dark-on-surface-variant'
                   }`}
                 >
-                  <span className="text-body-sm font-bold text-light-on-surface dark:text-dark-on-surface">
-                    {m.title}
-                  </span>
-                  <span className="text-[11px] text-light-outline dark:text-dark-outline mt-0.5">
-                    {m.desc}
-                  </span>
+                  {m.title}
                 </button>
               ))}
             </div>
 
             {scheduleType !== 'now' && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-2xl bg-light-surface-container dark:bg-dark-surface-container">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/40 dark:border-dark-outline-variant/40">
                 <div>
-                  <label className="text-[11px] font-bold text-light-outline dark:text-dark-outline block mb-1">
-                    تاريخ النشر
+                  <label className="text-[11px] font-semibold text-light-outline dark:text-dark-outline block mb-1">
+                    التاريخ
                   </label>
                   <input
                     type="date"
                     value={date}
                     required
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-light-surface-container-high dark:bg-dark-surface-container-high text-body-sm font-medium focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full px-3 py-1.5 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-body-sm border border-light-outline-variant/50 dark:border-dark-outline-variant/50 focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-bold text-light-outline dark:text-dark-outline block mb-1">
-                    توقيت النشر
+                  <label className="text-[11px] font-semibold text-light-outline dark:text-dark-outline block mb-1">
+                    الوقت
                   </label>
                   <input
                     type="time"
                     value={time}
                     required
                     onChange={(e) => setTime(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-light-surface-container-high dark:bg-dark-surface-container-high text-body-sm font-medium focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full px-3 py-1.5 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-body-sm border border-light-outline-variant/50 dark:border-dark-outline-variant/50 focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
                 {scheduleType === 'recurring' && (
                   <div>
-                    <label className="text-[11px] font-bold text-light-outline dark:text-dark-outline block mb-1">
-                      معدل التكرار
+                    <label className="text-[11px] font-semibold text-light-outline dark:text-dark-outline block mb-1">
+                      التكرار
                     </label>
                     <select
                       value={repeatIntervalMinutes}
                       onChange={(e) => setRepeatIntervalMinutes(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl bg-light-surface-container-high dark:bg-dark-surface-container-high text-body-sm font-medium focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                      className="w-full px-3 py-1.5 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-body-sm border border-light-outline-variant/50 dark:border-dark-outline-variant/50 focus:border-emerald-500 focus:outline-none cursor-pointer"
                     >
                       <option value={60}>كل ساعة</option>
                       <option value={120}>كل ساعتين</option>
                       <option value={360}>كل 6 ساعات</option>
-                      <option value={1440}>كل 24 ساعة (يومياً)</option>
-                      <option value={10080}>كل أسبوع</option>
+                      <option value={1440}>يومياً</option>
+                      <option value={10080}>أسبوعياً</option>
                     </select>
                   </div>
                 )}
@@ -458,23 +382,23 @@ export default function CreatePostModal({
             )}
           </div>
 
-          {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-3 pt-space-md border-t border-light-outline-variant/20 dark:border-dark-outline-variant/20">
+          {/* Footer */}
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-5 py-2.5 rounded-xl bg-light-surface-container dark:bg-dark-surface-container hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-bold text-body-sm transition-colors"
+              className="px-4 py-2 rounded-xl text-body-sm font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
             >
               إلغاء
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-body-sm shadow-lg shadow-blue-600/25 transition-all disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-body-sm transition-colors disabled:opacity-50"
             >
-              <HiOutlineCheck className="text-[18px]" />
-              <span>{isSubmitting ? 'جاري الحفظ...' : editingPost ? 'تحديث المنشور' : 'تأكيد وجدولة المنشور'}</span>
+              <HiOutlineCheck className="text-[17px]" />
+              <span>{isSubmitting ? 'جاري الحفظ...' : editingPost ? 'حفظ التعديلات' : 'حفظ ونشر'}</span>
             </button>
           </div>
         </form>

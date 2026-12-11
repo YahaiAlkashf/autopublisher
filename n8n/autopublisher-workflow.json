@@ -100,17 +100,17 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "=http://evolution-api:8080/message/sendMedia/{{ $json.accounts.whatsapp.credentials.instance_name }}",
+        "url": "=http://wppconnect:21465/api/{{ $json.accounts.whatsapp.credentials.session_name }}/send-file",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "apikey", "value": "autopublisher-evolution-key-2026" },
+            { "name": "Authorization", "value": "=Bearer {{ $json.accounts.whatsapp.credentials.token }}" },
             { "name": "Content-Type", "value": "application/json" }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"number\": \"{{ $json.accounts.whatsapp.credentials.channel_jid }}\",\n  \"mediatype\": \"{{ $json.media_type }}\",\n  \"caption\": {{ JSON.stringify($json.content) }},\n  \"media\": \"{{ $json.media_url.replace('localhost', 'host.docker.internal').replace('127.0.0.1', 'host.docker.internal') }}\"\n}",
+        "jsonBody": "={\n  \"phone\": \"{{ $json.accounts.whatsapp.credentials.channel_jid }}\",\n  \"isNewsletter\": true,\n  \"path\": \"{{ $json.media_url.replace('localhost', 'host.docker.internal').replace('127.0.0.1', 'host.docker.internal') }}\",\n  \"caption\": {{ JSON.stringify($json.content) }}\n}",
         "options": {}
       },
       "id": "wa-send-media",
@@ -123,17 +123,17 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "=http://evolution-api:8080/message/sendText/{{ $json.accounts.whatsapp.credentials.instance_name }}",
+        "url": "=http://wppconnect:21465/api/{{ $json.accounts.whatsapp.credentials.session_name }}/send-message",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "apikey", "value": "autopublisher-evolution-key-2026" },
+            { "name": "Authorization", "value": "=Bearer {{ $json.accounts.whatsapp.credentials.token }}" },
             { "name": "Content-Type", "value": "application/json" }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"number\": \"{{ $json.accounts.whatsapp.credentials.channel_jid }}\",\n  \"text\": {{ JSON.stringify($json.content) }}\n}",
+        "jsonBody": "={\n  \"phone\": \"{{ $json.accounts.whatsapp.credentials.channel_jid }}\",\n  \"isNewsletter\": true,\n  \"message\": {{ JSON.stringify($json.content) }}\n}",
         "options": {}
       },
       "id": "wa-send-text",
@@ -156,7 +156,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"results\": [\n    {\n      \"platform\": \"whatsapp\",\n      \"status\": \"{{ $json.error ? 'failed' : 'success' }}\",\n      \"platform_post_id\": \"{{ $json.key?.id || '' }}\",\n      \"error_message\": {{ JSON.stringify($json.error?.message || null) }}\n    }\n  ]\n}",
+        "jsonBody": "={\n  \"results\": [\n    {\n      \"platform\": \"whatsapp\",\n      \"status\": \"{{ ($json.status === 'success' || $json.status === true) ? 'success' : 'failed' }}\",\n      \"platform_post_id\": \"{{ $json.response?.[0]?.id || $json.response?.id || '' }}\",\n      \"error_message\": {{ JSON.stringify($json.message || $json.error?.message || null) }}\n    }\n  ]\n}",
         "options": {}
       },
       "id": "report-wa",

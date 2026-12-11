@@ -6,6 +6,7 @@ import CreatePostModal from '../Components/Scheduling/CreatePostModal';
 import WeeklyDistribution from '../Components/Scheduling/WeeklyDistribution';
 import EmergencyHalt from '../Components/Scheduling/EmergencyHalt';
 import {
+  HiPlus,
   HiOutlinePaperAirplane,
   HiOutlineClock,
   HiOutlinePauseCircle,
@@ -89,20 +90,19 @@ export default function Scheduling({ posts = [], accounts = [] }) {
       {
         preserveScroll: true,
         onSuccess: () => {
-          alert('تم تعيين المنشور للنشر الفوري الآن بنجاح.');
+          alert('تم تعيين المنشور للنشر الفوري بنجاح.');
         },
       }
     );
   };
 
   const handleDelete = (id) => {
-    if (confirm('هل أنت متأكد من رغبتك في حذف هذا المنشور من طابور الجدولة؟')) {
+    if (confirm('هل أنت متأكد من حذف هذا المنشور؟')) {
       router.delete(`/posts/${id}`, { preserveScroll: true });
     }
   };
 
   const handleEmergencyHalt = () => {
-    // Pauses all active posts
     const activePosts = posts.filter((p) => p.status === 'active');
     if (activePosts.length === 0) {
       alert('لا توجد منشورات نشطة حالياً لتجميدها.');
@@ -118,95 +118,112 @@ export default function Scheduling({ posts = [], accounts = [] }) {
   const pausedCount = posts.filter((p) => p.status === 'paused').length;
   const publishedCount = posts.filter((p) => p.status === 'published').length;
 
+  const statsCards = [
+    {
+      label: 'إجمالي المنشورات',
+      value: posts.length,
+      icon: HiOutlinePaperAirplane,
+      iconBg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+      valueColor: 'text-light-on-surface dark:text-dark-on-surface',
+    },
+    {
+      label: 'المنشورات النشطة',
+      value: activeCount,
+      icon: HiOutlineClock,
+      iconBg: 'bg-teal-500/10 text-teal-600 dark:text-teal-400',
+      valueColor: 'text-emerald-600 dark:text-emerald-400',
+    },
+    {
+      label: 'متوقفة مؤقتاً',
+      value: pausedCount,
+      icon: HiOutlinePauseCircle,
+      iconBg: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
+      valueColor: 'text-amber-600 dark:text-amber-400',
+    },
+    {
+      label: 'تم النشر',
+      value: publishedCount,
+      icon: HiOutlineCheckCircle,
+      iconBg: 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
+      valueColor: 'text-sky-600 dark:text-sky-400',
+    },
+  ];
+
   return (
     <>
-      <Head title="جدولة وإدارة المحتوى الرقمي" />
+      <Head title="الجدولة والمنشورات" />
       <AppLayout>
-        <div className="flex flex-col w-full gap-space-xl">
-        
-        
-
-          {/* KPI Summary Cards */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-space-md">
-            <div className="p-space-md rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant/30 dark:border-dark-outline-variant/30 shadow-sm flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                <HiOutlinePaperAirplane className="text-[20px]" />
-              </div>
-              <div>
-                <span className="text-[11px] text-light-outline dark:text-dark-outline font-semibold block">
-                  إجمالي المنشورات
-                </span>
-                <span className="text-headline-sm font-black text-light-on-surface dark:text-dark-on-surface">
-                  {posts.length}
-                </span>
-              </div>
+        <div className="flex flex-col w-full gap-6">
+          {/* Page Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 className="text-headline-md font-bold text-light-on-surface dark:text-dark-on-surface">
+                الجدولة والمنشورات
+              </h1>
+              <p className="text-body-sm text-light-outline dark:text-dark-outline mt-0.5">
+                إدارة ومتابعة المنشورات المجدولة والدورية عبر المنصات المرتبطة
+              </p>
             </div>
 
-            <div className="p-space-md rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant/30 dark:border-dark-outline-variant/30 shadow-sm flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                <HiOutlineClock className="text-[20px]" />
-              </div>
-              <div>
-                <span className="text-[11px] text-light-outline dark:text-dark-outline font-semibold block">
-                  المنشورات النشطة
-                </span>
-                <span className="text-headline-sm font-black text-emerald-600 dark:text-emerald-400">
-                  {activeCount}
-                </span>
-              </div>
-            </div>
-
-            <div className="p-space-md rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant/30 dark:border-dark-outline-variant/30 shadow-sm flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                <HiOutlinePauseCircle className="text-[20px]" />
-              </div>
-              <div>
-                <span className="text-[11px] text-light-outline dark:text-dark-outline font-semibold block">
-                  متوقفة مؤقتاً
-                </span>
-                <span className="text-headline-sm font-black text-amber-600 dark:text-amber-400">
-                  {pausedCount}
-                </span>
-              </div>
-            </div>
-
-            <div className="p-space-md rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant/30 dark:border-dark-outline-variant/30 shadow-sm flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
-                <HiOutlineCheckCircle className="text-[20px]" />
-              </div>
-              <div>
-                <span className="text-[11px] text-light-outline dark:text-dark-outline font-semibold block">
-                  منشورات مكتملة
-                </span>
-                <span className="text-headline-sm font-black text-purple-600 dark:text-purple-400">
-                  {publishedCount}
-                </span>
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={handleOpenCreateModal}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-body-sm font-semibold transition-colors shrink-0"
+            >
+              <HiPlus className="text-[18px]" />
+              <span>منشور جديد</span>
+            </button>
           </div>
 
-          {/* Main Content Area */}
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-space-xl items-start">
-            {/* Scheduled Posts Table */}
-            <div className="xl:col-span-8 flex flex-col gap-space-lg">
-              <ScheduledPostsTable
-                posts={posts}
-                onToggleStatus={handleToggleStatus}
-                onPublishNow={handlePublishNow}
-                onDelete={handleDelete}
-                onEdit={handleEdit}
-              />
-            </div>
+          {/* 4 KPI Summary Cards */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {statsCards.map((card) => {
+              const Icon = card.icon;
+              return (
+                <div
+                  key={card.label}
+                  className="p-4 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant/50 flex items-center justify-between gap-3"
+                >
+                  <div className="flex flex-col gap-1 min-w-0">
+                    <span className="text-label-md text-light-outline dark:text-dark-outline truncate">
+                      {card.label}
+                    </span>
+                    <span className={`text-headline-md font-bold tabular-nums ${card.valueColor}`}>
+                      {card.value}
+                    </span>
+                  </div>
+                  <div
+                    className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${card.iconBg}`}
+                  >
+                    <Icon className="text-[22px]" />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
 
-            {/* Side Widgets */}
-            <aside className="xl:col-span-4 flex flex-col gap-space-lg">
+          {/* Full-Width Scheduled Posts Table */}
+          <div className="w-full">
+            <ScheduledPostsTable
+              posts={posts}
+              onToggleStatus={handleToggleStatus}
+              onPublishNow={handlePublishNow}
+              onDelete={handleDelete}
+              onEdit={handleEdit}
+            />
+          </div>
+
+          {/* Secondary Utilities Row (Below Table) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            <div className="lg:col-span-7">
               <WeeklyDistribution posts={posts} />
+            </div>
+            <div className="lg:col-span-5">
               <EmergencyHalt onHalt={handleEmergencyHalt} />
-            </aside>
+            </div>
           </div>
         </div>
 
-        {/* Modal for adding/editing post */}
         <CreatePostModal
           isOpen={isModalOpen}
           editingPost={editingPost}

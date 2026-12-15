@@ -30,7 +30,7 @@ export const platformsData = [
   {
     id: 'youtube',
     name: 'يوتيوب',
-    sub: 'المقاطع والمنتدى',
+    sub: 'الفيديوهات و Shorts',
     color: '#FF0000',
     icon: 'youtube',
   },

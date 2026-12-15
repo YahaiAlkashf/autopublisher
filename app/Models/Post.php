@@ -66,6 +66,11 @@ class Post extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function media(): HasMany
+    {
+        return $this->hasMany(PostMedia::class)->orderBy('sort_order')->orderBy('id');
+    }
+
     public function logs(): HasMany
     {
         return $this->hasMany(PostLog::class);

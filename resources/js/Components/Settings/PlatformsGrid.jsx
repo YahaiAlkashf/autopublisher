@@ -9,7 +9,7 @@ const defaultPlatforms = [
   { id: 'instagram', name: 'إنستجرام (Instagram)', sub: 'المنشورات والريلز', color: '#E4405F' },
   { id: 'telegram', name: 'تليجرام (Telegram)', sub: 'القنوات العامة والمجموعات', color: '#24A1DE' },
   { id: 'whatsapp', name: 'واتساب (WhatsApp Channel)', sub: 'ربط بالـ QR عبر WPPConnect', color: '#25D366' },
-  { id: 'youtube', name: 'يوتيوب (YouTube)', sub: 'المقاطع والمنتدى', color: '#FF0000' },
+  { id: 'youtube', name: 'يوتيوب (YouTube)', sub: 'الفيديوهات و Shorts', color: '#FF0000' },
 ];
 
 export default function PlatformsGrid({ accounts = [], onSaveAccount, onDisconnectAccount }) {

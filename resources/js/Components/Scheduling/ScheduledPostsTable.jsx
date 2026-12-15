@@ -226,13 +226,24 @@ export default function ScheduledPostsTable({
                     {/* Content */}
                     <td className="py-3.5 px-4">
                       <div className="flex items-start gap-2.5">
-                        {post.media_type && post.media_type !== 'none' && (
+                        {Array.isArray(post.media) && post.media.length > 0 ? (
                           <span
-                            className="mt-0.5 text-emerald-600 dark:text-emerald-400 shrink-0"
-                            title={post.media_type}
+                            className="mt-0.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold shrink-0"
+                            title={`${post.media.length} ملفات مرفقة`}
                           >
-                            {getMediaIcon(post.media_type)}
+                            {getMediaIcon(post.media[0].file_type)}
+                            {post.media.length > 1 && <span>{post.media.length}</span>}
                           </span>
+                        ) : (
+                          post.media_type &&
+                          post.media_type !== 'none' && (
+                            <span
+                              className="mt-0.5 text-emerald-600 dark:text-emerald-400 shrink-0"
+                              title={post.media_type}
+                            >
+                              {getMediaIcon(post.media_type)}
+                            </span>
+                          )
                         )}
                         <div className="min-w-0">
                           <p className="text-body-sm font-semibold text-light-on-surface dark:text-dark-on-surface line-clamp-1">

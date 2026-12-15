@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
 
@@ -17,6 +18,7 @@ class PostController extends Controller
     public function index(Request $request): JsonResponse|InertiaResponse
     {
         $posts = Post::where('user_id', Auth::id())
+            ->with('media')
             ->withCount('logs')
             ->latest()
             ->get();
@@ -36,11 +38,49 @@ class PostController extends Controller
         return Inertia::render('Scheduling', $data);
     }
 
+    protected function collectUploadedFiles(Request $request): array
+    {
+        $files = [];
+        if ($request->hasFile('media_files')) {
+            $incoming = $request->file('media_files');
+            $files = is_array($incoming) ? $incoming : [$incoming];
+        }
+        if ($request->hasFile('media')) {
+            $files[] = $request->file('media');
+        }
+        return array_filter($files);
+    }
+
+    protected function detectFileType($file): string
+    {
+        return str_starts_with((string) $file->getMimeType(), 'video/') ? 'video' : 'image';
+    }
+
+    /**
+     * Enforce platform-specific media constraints.
+     */
+    protected function validatePlatformMediaConstraints(array $platforms, array $mediaTypes): void
+    {
+        if (in_array('instagram', $platforms, true) && count($mediaTypes) === 0) {
+            throw ValidationException::withMessages([
+                'media_files' => 'منصة إنستجرام تتطلب إرفاق صورة أو فيديو واحد على الأقل، ولا يمكن نشر نص فقط.',
+            ]);
+        }
+
+        if (in_array('youtube', $platforms, true) && ! in_array('video', $mediaTypes, true)) {
+            throw ValidationException::withMessages([
+                'media_files' => 'منصة يوتيوب تتطلب إرفاق ملف فيديو (MP4 / MOV)، ولا تقبل نصوصاً أو صوراً فقط.',
+            ]);
+        }
+    }
+
     public function store(Request $request): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
             'content' => ['required', 'string'],
             'media' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,mp4,mov', 'max:51200'],
+            'media_files' => ['nullable', 'array'],
+            'media_files.*' => ['file', 'mimes:jpg,jpeg,png,webp,mp4,mov', 'max:51200'],
             'platforms' => ['required', 'array', 'min:1'],
             'platforms.*' => ['string', 'in:facebook,x,instagram,linkedin,whatsapp,telegram,youtube'],
             'schedule_type' => ['required', 'string', 'in:now,once,recurring'],
@@ -48,14 +88,10 @@ class PostController extends Controller
             'next_run_at' => ['nullable', 'date'],
         ]);
 
-        $mediaPath = null;
-        $mediaType = 'none';
+        $uploadedFiles = $this->collectUploadedFiles($request);
+        $mediaTypes = array_map(fn ($f) => $this->detectFileType($f), $uploadedFiles);
 
-        if ($request->hasFile('media')) {
-            $file = $request->file('media');
-            $mediaPath = $file->store('posts-media', 'public');
-            $mediaType = str_starts_with($file->getMimeType(), 'video/') ? 'video' : 'image';
-        }
+        $this->validatePlatformMediaConstraints($validated['platforms'], $mediaTypes);
 
         $nextRunAt = match ($validated['schedule_type']) {
             'now' => now(),
@@ -65,8 +101,8 @@ class PostController extends Controller
         $post = Post::create([
             'user_id' => Auth::id(),
             'content' => $validated['content'],
-            'media_path' => $mediaPath,
-            'media_type' => $mediaType,
+            'media_path' => null,
+            'media_type' => 'none',
             'platforms' => $validated['platforms'],
             'schedule_type' => $validated['schedule_type'],
             'repeat_interval_minutes' => $validated['schedule_type'] === 'recurring'
@@ -76,13 +112,42 @@ class PostController extends Controller
             'status' => 'active',
         ]);
 
+        $firstPath = null;
+        $firstType = 'none';
+
+        foreach ($uploadedFiles as $index => $file) {
+            $path = $file->store('posts-media', 'public');
+            $type = $this->detectFileType($file);
+
+            $post->media()->create([
+                'file_path' => $path,
+                'file_type' => $type,
+                'mime_type' => $file->getMimeType(),
+                'original_name' => $file->getClientOriginalName(),
+                'file_size' => $file->getSize(),
+                'sort_order' => $index,
+            ]);
+
+            if ($index === 0) {
+                $firstPath = $path;
+                $firstType = $type;
+            }
+        }
+
+        if ($firstPath) {
+            $post->update([
+                'media_path' => $firstPath,
+                'media_type' => $firstType,
+            ]);
+        }
+
         if ($request->header('X-Inertia')) {
             return redirect()->back()->with('success', 'تم حفظ المنشور وجدولته بنجاح');
         }
 
         return response()->json([
             'message' => 'تم حفظ المنشور وجدولته بنجاح',
-            'post' => $post,
+            'post' => $post->load('media'),
         ], 201);
     }
 
@@ -92,7 +157,11 @@ class PostController extends Controller
 
         $validated = $request->validate([
             'content' => ['sometimes', 'required', 'string'],
-            'media' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,mp4,mov', 'max:204800'],
+            'media' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,mp4,mov', 'max:51200'],
+            'media_files' => ['nullable', 'array'],
+            'media_files.*' => ['file', 'mimes:jpg,jpeg,png,webp,mp4,mov', 'max:51200'],
+            'removed_media_ids' => ['nullable', 'array'],
+            'removed_media_ids.*' => ['integer'],
             'platforms' => ['sometimes', 'required', 'array', 'min:1'],
             'platforms.*' => ['string', 'in:facebook,x,instagram,linkedin,whatsapp,telegram,youtube'],
             'schedule_type' => ['sometimes', 'required', 'string', 'in:now,once,recurring'],
@@ -101,20 +170,53 @@ class PostController extends Controller
             'status' => ['sometimes', 'string', 'in:active,paused,published,failed'],
         ]);
 
-        if ($request->hasFile('media')) {
-            if ($post->media_path) {
-                Storage::disk('public')->delete($post->media_path);
+        $removedIds = array_map('intval', $validated['removed_media_ids'] ?? []);
+        $remainingMedia = $post->media()->whereNotIn('id', $removedIds)->get();
+        $uploadedFiles = $this->collectUploadedFiles($request);
+
+        $finalTypes = array_merge(
+            $remainingMedia->pluck('file_type')->all(),
+            array_map(fn ($f) => $this->detectFileType($f), $uploadedFiles)
+        );
+
+        $platforms = $validated['platforms'] ?? $post->platforms ?? [];
+        $this->validatePlatformMediaConstraints($platforms, $finalTypes);
+
+        // Delete removed media files
+        if (! empty($removedIds)) {
+            $toDelete = $post->media()->whereIn('id', $removedIds)->get();
+            foreach ($toDelete as $item) {
+                Storage::disk('public')->delete($item->file_path);
+                $item->delete();
             }
-            $file = $request->file('media');
-            $validated['media_path'] = $file->store('posts-media', 'public');
-            $validated['media_type'] = str_starts_with($file->getMimeType(), 'video/') ? 'video' : 'image';
         }
+
+        // Store newly uploaded files
+        $nextOrder = ($remainingMedia->max('sort_order') ?? -1) + 1;
+        foreach ($uploadedFiles as $file) {
+            $path = $file->store('posts-media', 'public');
+            $type = $this->detectFileType($file);
+
+            $post->media()->create([
+                'file_path' => $path,
+                'file_type' => $type,
+                'mime_type' => $file->getMimeType(),
+                'original_name' => $file->getClientOriginalName(),
+                'file_size' => $file->getSize(),
+                'sort_order' => $nextOrder++,
+            ]);
+        }
+
+        $firstMedia = $post->media()->first();
+        $validated['media_path'] = $firstMedia?->file_path;
+        $validated['media_type'] = $firstMedia?->file_type ?? 'none';
 
         if (isset($validated['schedule_type']) && $validated['schedule_type'] === 'now') {
             $validated['next_run_at'] = now();
             $validated['status'] = 'active';
         }
 
+        unset($validated['media'], $validated['media_files'], $validated['removed_media_ids']);
         $post->update($validated);
 
         if ($request->header('X-Inertia')) {
@@ -123,7 +225,7 @@ class PostController extends Controller
 
         return response()->json([
             'message' => 'تم تحديث المنشور بنجاح',
-            'post' => $post->fresh(),
+            'post' => $post->fresh('media'),
         ]);
     }
 
@@ -141,7 +243,7 @@ class PostController extends Controller
 
         return response()->json([
             'message' => 'تم تغيير حالة المنشور بنجاح',
-            'post' => $post->fresh(),
+            'post' => $post->fresh('media'),
         ]);
     }
 
@@ -160,13 +262,17 @@ class PostController extends Controller
 
         return response()->json([
             'message' => 'تم جدولة النشر الفوري للآن',
-            'post' => $post->fresh(),
+            'post' => $post->fresh('media'),
         ]);
     }
 
     public function destroy(Request $request, Post $post): JsonResponse|RedirectResponse
     {
         abort_if($post->user_id !== Auth::id(), 403);
+
+        foreach ($post->media as $item) {
+            Storage::disk('public')->delete($item->file_path);
+        }
 
         if ($post->media_path) {
             Storage::disk('public')->delete($post->media_path);

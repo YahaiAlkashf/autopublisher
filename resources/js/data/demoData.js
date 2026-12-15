@@ -50,7 +50,7 @@ export const demoPlatforms = [
   { id: 'instagram', label: 'إنستجرام', sub: 'منشور + قصص', color: '#E4405F' },
   { id: 'telegram', label: 'تليجرام', sub: 'القناة العامة', color: '#24A1DE' },
   { id: 'whatsapp', label: 'واتساب', sub: 'قنوات التحديث', color: '#25D366' },
-  { id: 'youtube', label: 'يوتيوب', sub: 'المقاطع والمنتدى', color: '#FF0000' },
+  { id: 'youtube', label: 'يوتيوب', sub: 'الفيديوهات و Shorts', color: '#FF0000' },
 ];
 
 export const weeklyDistribution = [

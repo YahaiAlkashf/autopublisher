@@ -14,7 +14,8 @@ class N8nPostController extends Controller
 {
     public function duePosts(): JsonResponse
     {
-        $posts = Post::where('status', 'active')
+        $posts = Post::with('media')
+            ->where('status', 'active')
             ->whereNotNull('next_run_at')
             ->where('next_run_at', '<=', now())
             ->orderBy('next_run_at')
@@ -26,12 +27,23 @@ class N8nPostController extends Controller
                     ->get()
                     ->keyBy('platform');
 
+                $mediaItems = $post->media->map(fn ($m) => [
+                    'id' => $m->id,
+                    'url' => $m->url,
+                    'type' => $m->file_type,
+                    'mime_type' => $m->mime_type,
+                    'original_name' => $m->original_name,
+                ])->values();
+
+                $firstMedia = $mediaItems->first();
+
                 return [
                     'id' => $post->id,
                     'user_id' => $post->user_id,
                     'content' => $post->content,
-                    'media_url' => $post->media_path ? Storage::disk('public')->url($post->media_path) : null,
-                    'media_type' => $post->media_type,
+                    'media_url' => $firstMedia['url'] ?? ($post->media_path ? Storage::disk('public')->url($post->media_path) : null),
+                    'media_type' => $firstMedia['type'] ?? $post->media_type,
+                    'media_items' => $mediaItems,
                     'platforms' => $post->platforms,
                     'schedule_type' => $post->schedule_type,
                     'repeat_interval_minutes' => $post->repeat_interval_minutes,

@@ -281,8 +281,8 @@ export default function ScheduledPostsTable({
                     {/* Timing */}
                     <td className="py-3.5 px-4">
                       <div className="flex flex-col">
-                        <span className="text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">
-                          {post.next_run_at || post.last_published_at || 'الآن'}
+                        <span className="text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums" dir="ltr">
+                          {post.next_run_local || post.next_run_at || post.last_published_local || post.last_published_at || 'الآن'}
                         </span>
                         {post.repeat_interval_minutes && post.schedule_type === 'recurring' && (
                           <span className="text-[11px] text-light-outline dark:text-dark-outline">

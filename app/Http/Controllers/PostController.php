@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use App\Models\Setting;
 use App\Models\SocialAccount;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,13 +17,39 @@ use Inertia\Response as InertiaResponse;
 
 class PostController extends Controller
 {
+    protected function getUserTimezone(): string
+    {
+        return Setting::where('user_id', Auth::id())->value('timezone') ?: 'Africa/Cairo';
+    }
+
+    protected function convertScheduleTimeToUtc(?string $dateTime, string $userTimezone): Carbon
+    {
+        if (empty($dateTime)) {
+            return now();
+        }
+
+        return Carbon::parse($dateTime, $userTimezone)->setTimezone(config('app.timezone'));
+    }
+
     public function index(Request $request): JsonResponse|InertiaResponse
     {
+        $userTimezone = $this->getUserTimezone();
+
         $posts = Post::where('user_id', Auth::id())
             ->with('media')
             ->withCount('logs')
             ->latest()
-            ->get();
+            ->get()
+            ->map(function (Post $post) use ($userTimezone) {
+                $arr = $post->toArray();
+                $arr['next_run_local'] = $post->next_run_at
+                    ? $post->next_run_at->copy()->setTimezone($userTimezone)->format('Y-m-d H:i')
+                    : null;
+                $arr['last_published_local'] = $post->last_published_at
+                    ? $post->last_published_at->copy()->setTimezone($userTimezone)->format('Y-m-d H:i')
+                    : null;
+                return $arr;
+            });
 
         $accounts = SocialAccount::where('user_id', Auth::id())
             ->get(['id', 'platform', 'account_name', 'is_connected']);
@@ -93,9 +121,11 @@ class PostController extends Controller
 
         $this->validatePlatformMediaConstraints($validated['platforms'], $mediaTypes);
 
+        $userTimezone = $this->getUserTimezone();
+
         $nextRunAt = match ($validated['schedule_type']) {
             'now' => now(),
-            'once', 'recurring' => ! empty($validated['next_run_at']) ? $validated['next_run_at'] : now(),
+            'once', 'recurring' => $this->convertScheduleTimeToUtc($validated['next_run_at'] ?? null, $userTimezone),
         };
 
         $post = Post::create([
@@ -214,6 +244,11 @@ class PostController extends Controller
         if (isset($validated['schedule_type']) && $validated['schedule_type'] === 'now') {
             $validated['next_run_at'] = now();
             $validated['status'] = 'active';
+        } elseif (! empty($validated['next_run_at'])) {
+            $validated['next_run_at'] = $this->convertScheduleTimeToUtc(
+                $validated['next_run_at'],
+                $this->getUserTimezone()
+            );
         }
 
         unset($validated['media'], $validated['media_files'], $validated['removed_media_ids']);

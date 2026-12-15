@@ -64,11 +64,17 @@ export const platformsData = [
 ];
 
 export const timezoneOptions = [
-  { value: 'riyadh', label: 'توقيت الرياض / مكة المكرمة (GMT+3) - التوقيت الافتراضي' },
-  { value: 'cairo', label: 'توقيت القاهرة (GMT+2) - جمهورية مصر العربية' },
-  { value: 'dubai', label: 'توقيت دبي / مسقط (GMT+4) - الإمارات والخليج' },
-  { value: 'amman', label: 'توقيت عمّان / القدس الشريف (GMT+3)' },
-  { value: 'casablanca', label: 'توقيت الدار البيضاء / الرباط (GMT+1)' },
+  { value: 'Africa/Cairo', label: 'توقيت مصر / القاهرة (GMT+2)' },
+  { value: 'Asia/Kabul', label: 'توقيت أفغانستان / كابول (GMT+4:30)' },
+  { value: 'Asia/Riyadh', label: 'توقيت السعودية / الرياض (GMT+3)' },
+  { value: 'Asia/Dubai', label: 'توقيت الإمارات / دبي (GMT+4)' },
+  { value: 'Asia/Kuwait', label: 'توقيت الكويت (GMT+3)' },
+  { value: 'Asia/Amman', label: 'توقيت الأردن / عمّان (GMT+3)' },
+  { value: 'Asia/Baghdad', label: 'توقيت العراق / بغداد (GMT+3)' },
+  { value: 'Africa/Casablanca', label: 'توقيت المغرب / الدار البيضاء (GMT+1)' },
+  { value: 'Europe/Istanbul', label: 'توقيت تركيا / إسطنبول (GMT+3)' },
+  { value: 'Europe/London', label: 'توقيت لندن (GMT+0 / GMT+1)' },
+  { value: 'UTC', label: 'التوقيت العالمي الموحد (UTC)' },
 ];
 
 export const notificationTogglesData = [

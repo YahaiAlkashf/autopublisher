@@ -44,7 +44,7 @@ class SettingController extends Controller
     public function update(Request $request): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
-            'timezone' => ['required', 'string'],
+            'timezone' => ['required', 'string', 'timezone:all'],
             'notify_on_publish' => ['required', 'boolean'],
             'regenerate_secret' => ['nullable', 'boolean'],
         ]);

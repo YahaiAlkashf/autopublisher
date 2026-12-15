@@ -60,8 +60,9 @@ export default function CreatePostModal({
         setSelectedPlatforms(editingPost.platforms || ['facebook']);
         setScheduleType(editingPost.schedule_type || 'now');
         setRepeatIntervalMinutes(editingPost.repeat_interval_minutes || 1440);
-        if (editingPost.next_run_at) {
-          const parts = editingPost.next_run_at.split(' ');
+        const rawRunAt = editingPost.next_run_local || editingPost.next_run_at;
+        if (rawRunAt) {
+          const parts = rawRunAt.split(' ');
           setDate(parts[0] || `${yyyy}-${mm}-${dd}`);
           setTime(parts[1] ? parts[1].slice(0, 5) : `${hh}:${min}`);
         } else {

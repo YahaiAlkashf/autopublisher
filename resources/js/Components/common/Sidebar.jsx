@@ -7,9 +7,15 @@ import {
   HiOutlineUsers,
   HiOutlineUser,
   HiArrowRightOnRectangle,
+  HiOutlineBars3,
 } from 'react-icons/hi2';
 
-export default function Sidebar() {
+export default function Sidebar({
+  mobileOpen = false,
+  desktopOpen = true,
+  onCloseMobile,
+  onToggleSidebar,
+}) {
   const { url, props } = usePage();
   const user = props?.auth?.user;
   const isAdmin = user?.role === 'admin';
@@ -33,24 +39,37 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="fixed right-0 top-0 h-full w-72 bg-light-surface-container-lowest dark:bg-dark-surface-container-low z-50 flex flex-col justify-between border-l border-light-outline-variant/60 dark:border-dark-outline-variant/50 select-none">
+    <aside
+      className={`fixed right-0 top-0 h-full w-72 bg-light-surface-container-lowest dark:bg-dark-surface-container-low z-50 flex flex-col justify-between border-l border-light-outline-variant/60 dark:border-dark-outline-variant/50 select-none transition-transform duration-300 shadow-xl lg:shadow-none ${
+        mobileOpen ? 'translate-x-0' : 'translate-x-full'
+      } ${desktopOpen ? 'lg:translate-x-0' : 'lg:translate-x-full'}`}
+    >
       {/* Top */}
       <div className="flex flex-col">
-        {/* Brand */}
-        <div className="h-16 px-5 flex items-center border-b border-light-outline-variant/50 dark:border-dark-outline-variant/40">
-          <Link href="/dashboard" className="flex items-center gap-3">
+        {/* Brand + Hamburger Close Button */}
+        <div className="h-16 px-4 flex items-center justify-between border-b border-light-outline-variant/50 dark:border-dark-outline-variant/40">
+          <Link href="/dashboard" onClick={onCloseMobile} className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-body-md shrink-0">
               A
             </div>
-            <div className="flex flex-col">
-              <span className="text-body-lg font-bold text-light-on-surface dark:text-dark-on-surface leading-tight">
+            <div className="flex flex-col min-w-0">
+              <span className="text-body-lg font-bold text-light-on-surface dark:text-dark-on-surface leading-tight truncate">
                 AutoPublisher
               </span>
-              <span className="text-[11px] text-light-outline dark:text-dark-outline">
+              <span className="text-[11px] text-light-outline dark:text-dark-outline truncate">
                 إدارة ونشر المحتوى
               </span>
             </div>
           </Link>
+
+          <button
+            type="button"
+            onClick={onToggleSidebar}
+            title="إغلاق القائمة الجانبية"
+            className="w-9 h-9 rounded-xl flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors shrink-0"
+          >
+            <HiOutlineBars3 className="text-[22px]" />
+          </button>
         </div>
 
         {/* Navigation */}
@@ -66,6 +85,7 @@ export default function Sidebar() {
               <Link
                 key={item.path}
                 href={item.path}
+                onClick={onCloseMobile}
                 className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-body-sm transition-colors ${
                   isActive
                     ? 'bg-emerald-600 text-white font-semibold'

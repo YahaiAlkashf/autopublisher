@@ -8,6 +8,7 @@ use App\Models\PostLog;
 use App\Models\SocialAccount;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
 class N8nPostController extends Controller
@@ -25,6 +26,12 @@ class N8nPostController extends Controller
                     ->whereIn('platform', $post->platforms)
                     ->where('is_connected', true)
                     ->get()
+                    ->map(function (SocialAccount $account) {
+                        if ($account->platform === 'youtube') {
+                            $this->refreshYouTubeTokenIfNeeded($account);
+                        }
+                        return $account;
+                    })
                     ->keyBy('platform');
 
                 $mediaItems = $post->media->map(fn ($m) => [
@@ -107,5 +114,55 @@ class N8nPostController extends Controller
             'message' => 'تم تسجيل نتيجة النشر وتحديث الجدولة',
             'post' => $post->fresh(),
         ]);
+    }
+
+    /**
+     * Automatically refresh Google OAuth access_token using refresh_token before expiry.
+     */
+    protected function refreshYouTubeTokenIfNeeded(SocialAccount $account): void
+    {
+        $creds = $account->credentials ?? [];
+        $refreshToken = $creds['refresh_token'] ?? null;
+        $clientId = $creds['client_id'] ?? null;
+        $clientSecret = $creds['client_secret'] ?? null;
+
+        if (! $refreshToken || ! $clientId || ! $clientSecret) {
+            return;
+        }
+
+        // Skip refresh if current token is still valid for at least 5 minutes
+        if (
+            ! empty($creds['access_token'])
+            && $account->token_expires_at
+            && $account->token_expires_at->gt(now()->addMinutes(5))
+        ) {
+            return;
+        }
+
+        try {
+            $resp = Http::asForm()
+                ->timeout(10)
+                ->post('https://oauth2.googleapis.com/token', [
+                    'client_id' => $clientId,
+                    'client_secret' => $clientSecret,
+                    'refresh_token' => $refreshToken,
+                    'grant_type' => 'refresh_token',
+                ]);
+
+            if ($resp->successful()) {
+                $data = $resp->json();
+                if (! empty($data['access_token'])) {
+                    $creds['access_token'] = $data['access_token'];
+                    $expiresIn = (int) ($data['expires_in'] ?? 3600);
+
+                    $account->update([
+                        'credentials' => $creds,
+                        'token_expires_at' => now()->addSeconds($expiresIn),
+                    ]);
+                }
+            }
+        } catch (\Throwable $e) {
+            // Keep existing token if refresh fails transiently
+        }
     }
 }

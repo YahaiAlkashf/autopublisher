@@ -72,8 +72,12 @@
 4. افتح **Google OAuth Playground** (`https://developers.google.com/oauthplayground`):
    - من أيقونة الترس أعلى اليمين فعّل **Use your own OAuth credentials** وأدخل Client ID و Client Secret.
    - اختر الصلاحية `https://www.googleapis.com/auth/youtube.upload` واضغط **Authorize APIs**.
-   - اضغط **Exchange authorization code for tokens** لتحصل على **Access Token**.
-5. في لوحة التحكم (`/settings`) اضغط **ربط القناة** في بطاقة **يوتيوب** وأدخل **Channel ID** (اختياري) و **Access Token**.
+   - اضغط **Exchange authorization code for tokens** لتحصل على **`Refresh Token`** (يبدأ بـ `1//...`) بالإضافة إلى **`Access Token`**.
+   - *(مهم: في Google Cloud Console تحت OAuth Consent Screen يُفضل جعل التطبيق في وضع **Publish App / Production** حتى لا تنتهي صلاحية الـ Refresh Token كل 7 أيام).*
+5. في لوحة التحكم (`/settings`) اضغط **ربط القناة** في بطاقة **يوتيوب** وأدخل:
+   - **Client ID** و **Client Secret**
+   - **Refresh Token** (ليتجدد التوكن تلقائياً كل ساعة دون أن يفصل أبداً)
+   - **Access Token** و **Channel ID** (اختياريان).
 
 ---
 
